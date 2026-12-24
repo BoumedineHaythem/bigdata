@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révision Big Data — tableau de bord</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="" data-page="accueil">
+<main>
+  <section class="hero">
+    <h1>Aujourd'hui</h1>
+    <div class="quiz-bar"><label for="exam-date">Date de l'examen</label><input type="date" id="exam-date"><span id="countdown" class="note-red" aria-live="polite"></span></div>
+    <ol class="today" id="today"></ol>
+    <details class="corr"><summary>Mon niveau par thème</summary><div class="body" id="levels"></div></details>
+
+    <h2>Où sont les points ?</h2>
+    <p class="lead">Huit anciens sujets, soit 155 points, répartis par thème : les quatre récents (2023-24 à 2025-26) et quatre plus anciens (2018-19 et trois sujets sans date). Révisez dans cet ordre : les barres les plus longues rapportent le plus.</p>
+
+    <div class="toolbar" role="group" aria-label="Sujets comptés">
+      <button class="btn small" type="button" data-set="all" aria-pressed="true">Les 8 sujets</button>
+      <button class="btn small" type="button" data-set="recent" aria-pressed="false">Les 4 sujets récents</button>
+    </div>
+    <div class="points-chart" id="chart" aria-label="Points par thème sur les anciens sujets"></div>
+    <div class="legend" id="legend"></div>
+    <p class="legend">Le chiffre rouge : total des points du thème (≈ quand le barème détaillé n'est pas donné).</p>
+  </section>
+
+  <h2>Ce que les sujets nous apprennent</h2>
+  <div class="prose">
+    <ul>
+      <li><strong>La modélisation est le thème n° 1</strong> : environ 70 points sur 155. Les trois sujets anciens sans date ne parlent presque que de ça. À partir d'un petit énoncé (ventes, achats, produits laitiers, restaurants), il faut trouver le fait, les mesures et les dimensions, dessiner l'étoile, puis une hiérarchie (flocon), puis un second fait (constellation), et parfois écrire le modèle relationnel. <a href="methodes.html#etoile">Méthode étoile/flocon</a></li>
+      <li><strong>HDFS revient presque à chaque fois</strong>, avec un calcul de blocs (100 Mo, 180 + 128 + 54 Mo, 300 Mo, 410 Mo), le rôle du NameNode, du Secondary NameNode et des DataNodes, et les étapes de lecture ou d'écriture. Les anciens corrigés mettent 2 copies par bloc : écrivez toujours le facteur de réplication que vous utilisez. <a href="methodes.html#hdfs">Méthode HDFS</a></li>
+      <li><strong>Le SQL analytique est tombé deux années de suite</strong> : ROLLUP réécrit avec UNION ALL et un résultat de ROLLUP à calculer en 2024-25, ROLLUP, CUBE et GROUPING SETS en 2025-26. <a href="methodes.html#sql">Méthode SQL</a></li>
+      <li><strong>Les opérations OLAP sur un cube</strong> (switch, split, nest, push, roll-up, drill-down, dice, rotate) se font sur des tableaux de chiffres. Piège de 2024-25 : avec 4 dimensions, on ne peut pas dessiner le cube. <a href="methodes.html#olap">Méthode OLAP</a></li>
+      <li><strong>Les questions de cours</strong> se répètent mot pour mot : les 5V, les types de NoSQL, CAP, ACID, les sigles (HDFS, ETL, DW, DSS, OLTP, OLAP), les 3 types de schémas, un outil ETL par étape. Le Vrai/Faux de 2024-25 est le même à la session normale et au rattrapage. <a href="fiche.html">Fiche de révision</a></li>
+      <li><strong>Les corrigés ont des erreurs</strong> : « flocon » pour un schéma à deux faits (c'est une constellation), une requête « par wilaya et par mois » qui ne groupe pas par wilaya, des réponses du Vrai/Faux qui changent d'une session à l'autre. Elles sont signalées en rouge sur chaque page : répondez selon le cours.</li>
+      <li><strong>Plus rares</strong> : MapReduce WordCount à dérouler (2023-24, 4 points) et une table transformée en base clé-valeur avec des opérations CRUD (2018-19, 4 points). <a href="methodes.html#mapreduce">Méthode MapReduce</a></li>
+    </ul>
+  </div>
+
+  <h2>Plan de révision</h2>
+  <div class="prose">
+    <ul>
+      <li><strong>Refaire vaut mieux que relire.</strong> Lisez une page une fois, fermez-la, puis faites un <a href="entrainement.html">exercice</a> au brouillon.</li>
+      <li><strong>Un peu chaque jour.</strong> Dix minutes de <a href="cartes.html">cartes</a> par jour retiennent mieux que deux heures la veille.</li>
+      <li><strong>Mélangez les thèmes</strong> au lieu d'en finir un avant le suivant : à l'examen, ils arrivent mélangés.</li>
+      <li><strong>Un <a href="examen-blanc.html">examen blanc</a> par semaine</strong>, chronométré, puis reprenez le thème où vous avez perdu le plus de points.</li>
+    </ul>
+    <p>Suivez ces étapes dans l'ordre. Chaque page de cours a des boutons « Je maîtrise » : cochez une partie quand vous savez la refaire sans regarder.</p>
+    <ol class="plan">
+      <li>Lisez la <a href="cours/bigdata-intro.html">page Big Data</a> et la <a href="cours/hadoop.html">page Hadoop</a>, puis faites le <a href="quiz.html">quiz</a> sur ces thèmes.</li>
+      <li>Apprenez la <a href="methodes.html#hdfs">méthode HDFS</a>, jouez une partie de <a href="jeu.html">« Vous êtes le NameNode »</a>, et refaites l'exercice 2 de <a href="examens/2023-2024.html#ex2">2023-24</a> et l'exercice 3 de <a href="examens/2025-2026-type.html#ex3">2025-26</a> sans regarder la correction.</li>
+      <li>Lisez <a href="cours/dw-intro.html">Entrepôt de données</a> et <a href="cours/modelisation.html">Modélisation</a>, puis refaites l'exercice 2 du <a href="examens/2024-2025-ratt.html#ex2">rattrapage 2024-25</a>.</li>
+      <li>Lisez <a href="cours/olap.html">OLAP et SQL analytique</a>, puis refaites l'exercice 3 de <a href="examens/2023-2024.html#ex3">2023-24</a> et l'exercice 5 de <a href="examens/2025-2026-type.html#ex5">2025-26</a>.</li>
+      <li>Déroulez le WordCount de <a href="examens/2023-2024.html#ex4">2023-24</a>, puis lisez la page <a href="cours/etl.html">ETL</a> (peu de points, mais une question de cours facile).</li>
+      <li>Refaites les anciens sujets de modélisation : <a href="examens/sujet-laitiers.html">produits laitiers</a>, <a href="examens/sujet-restaurant.html">Allo jibli</a>, puis l'exercice 4 du <a href="examens/sujet-ventes.html#ex4">sujet ventes</a> (étoile, flocon et constellation sur le même énoncé).</li>
+      <li>Refaites le SQL de <a href="examens/2024-2025.html#ex3">2024-25</a> et l'exercice 3 de <a href="examens/2018-2019.html#ex3">2018-19</a> (SQL et clé-valeur).</li>
+      <li>Faites les <a href="exercices.html">exercices corrigés</a> : ce sont de nouveaux sujets dans le style de l'examen.</li>
+      <li>Pendant toute la révision : écoutez le <a href="script.html">script audio</a> (trajets, pauses), piste par piste.</li>
+      <li>La veille : relisez la <a href="fiche.html">fiche de révision</a>, revoyez le <a href="memo.html">mémo visuel</a> avec les mots cachés, et refaites le quiz en mode « revoir mes erreurs ».</li>
+    </ol>
+  </div>
+
+  <h2>Votre progression</h2>
+  <div class="grid-links" id="tiles"></div>
+
+  <h2>Le jour de l'examen</h2>
+  <div class="prose">
+    <ul>
+      <li>Durée : 1 h à 1 h 30 selon les années, 2 h pour l'examen type 2025-26. Comptez environ 5 minutes par point.</li>
+      <li>Commencez par l'exercice de cours et le QCM ou Vrai/Faux : ce sont des points rapides.</li>
+      <li>Pour un QCM avec un nombre de bonnes réponses annoncé (« il y a 12 bonnes réponses »), ne cochez pas plus que ce nombre.</li>
+      <li>Dans un schéma, écrivez toujours les clés : clé primaire soulignée dans les dimensions, clés étrangères (#) dans la table de faits.</li>
+      <li>Justifiez chaque calcul (« 410 / 64 ≈ 6,4 donc 7 blocs ») : la justification est notée.</li>
+    </ul>
+  </div>
+</main>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  // Points par thème et par sujet. Calculés à partir des barèmes des sujets ;
+  // quand un exercice n'a qu'une note globale, elle est répartie entre ses questions.
+  var S = [
+    { k: "y25", t: "Examen type 2025-2026", recent: true },
+    { k: "y24n", t: "Examen 2024-2025", recent: true },
+    { k: "y24", t: "Rattrapage 2024-2025", recent: true },
+    { k: "y23", t: "Examen 2023-2024", recent: true },
+    { k: "y18", t: "Examen 2018-2019" },
+    { k: "ven", t: "Sujet ventes" },
+    { k: "lai", t: "Sujet produits laitiers" },
+    { k: "res", t: "Sujet Allo jibli" }
+  ];
+  var T = [
+    { t: "Modélisation", u: "cours/modelisation.html", approx: true, y25: 3.25, y24n: 4.5, y24: 10.5, y23: 2.9, y18: 1.5, ven: 14.7, lai: 15.5, res: 17 },
+    { t: "Big Data, NoSQL", u: "cours/bigdata-intro.html", approx: true, y25: 4.25, y24n: 3, y24: 6, y23: 4.1, y18: 9, ven: 1.3 },
+    { t: "Hadoop, HDFS", u: "cours/hadoop.html", y25: 6.5, y24n: 1.25, y24: 2.5, y23: 5, y18: 7, ven: 4 },
+    { t: "SQL, ROLLUP", u: "cours/olap.html#sql", y25: 4, y24n: 4, y18: 1.5, lai: 2 },
+    { t: "Opérations OLAP", u: "cours/olap.html", approx: true, y25: 2, y24n: 2.25, y24: 0.5, y23: 4.5, lai: 1.5 },
+    { t: "ETL", u: "cours/etl.html", approx: true, y24: 0.5, y18: 1, lai: 1, res: 2.5 },
+    { t: "MapReduce", u: "cours/hadoop.html#mapreduce", y23: 4 }
+  ];
+  var fmt = function (n) { return String(Math.round(n * 10) / 10).replace(".", ","); };
+  document.getElementById("legend").innerHTML = S.map(function (x, i) {
+    return '<span><i class="pc-seg s' + i + '"></i>' + x.t + "</span>";
+  }).join("");
+  function draw(recentOnly) {
+    var on = S.filter(function (x) { return !recentOnly || x.recent; });
+    var tot = function (r) { return on.reduce(function (a, x) { return a + (r[x.k] || 0); }, 0); };
+    var rows = T.slice().sort(function (a, b) { return tot(b) - tot(a); });
+    var max = Math.max.apply(null, rows.map(tot));
+    document.getElementById("chart").innerHTML = rows.map(function (r) {
+      var segs = on.map(function (x) {
+        var v = r[x.k] || 0, i = S.indexOf(x);
+        return v ? '<span class="pc-seg s' + i + '" style="width:' + (v / max * 100) + '%" title="' + x.t + " : " + fmt(v) + ' pts"></span>' : "";
+      }).join("");
+      return '<div class="pc-row"><span class="lbl"><a href="' + r.u + '">' + r.t + "</a></span>" +
+        '<span class="pc-track">' + segs + "</span>" +
+        '<span class="tot">' + (r.approx ? "≈" : "") + fmt(tot(r)) + " pts</span></div>";
+    }).join("");
+  }
+  var btns = document.querySelectorAll("[data-set]");
+  btns.forEach(function (b) {
+    b.addEventListener("click", function () {
+      btns.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      draw(b.getAttribute("data-set") === "recent");
+    });
+  });
+  draw(false);
+
+  // Plan du jour : on travaille d'abord là où (points à l'examen × lacunes) est le plus grand.
+  (function () {
+    var st = window.BD_state(), day = window.BD_day(), perf = st.perf || {};
+    var done = st.done && st.done.d === day ? st.done.k : {};
+    var GO = { "Modélisation": "modelisation", "Hadoop, HDFS": "hdfs", "SQL, ROLLUP": "sql", "Opérations OLAP": "olap", "MapReduce": "mapreduce" };
+    var rows = T.map(function (r) {
+      // Les sujets récents comptent double.
+      var pts = S.reduce(function (a, x) { return a + (r[x.k] || 0) * (x.recent ? 2 : 1); }, 0);
+      return { t: r.t, u: r.u, p: perf[r.t], pr: pts * (1 - (perf[r.t] || 0)) };
+    }).sort(function (a, b) { return b.pr - a.pr; });
+
+    // Les deux thèmes sont fixés à la première visite, pour ne pas changer en cours de journée.
+    if (!st.plan || st.plan.d !== day) {
+      st.plan = { d: day, t: rows.filter(function (r) { return GO[r.t]; }).slice(0, 2).map(function (r) { return r.t; }) };
+      window.BD_save();
+    }
+    var cards = st.cards || {}, due = Object.keys(cards).filter(function (k) { return cards[k].d <= day; }).length;
+    var exams = st.exams || [], last = exams.length ? exams[exams.length - 1].d : 0;
+    var nErr = Object.keys(st.wrong || {}).length;
+    var exam = window.BD_examDay(), left = exam === null ? null : exam - day;
+    var quiz = nErr ? { u: "quiz.html?mode=errors", t: "Quiz : revoir vos erreurs (" + nErr + ")", m: 10, ok: done.quiz } : { u: "quiz.html?mode=10", t: "Quiz : 10 questions", m: 10, ok: done.quiz };
+    var tasks = [{ u: "cartes.html", t: "Cartes de rappel" + (due ? " : " + due + " à revoir" : ""), m: 10, ok: done.cartes && !due }];
+    if (left === 0 || left === 1) tasks.unshift({ u: "fiche.html", t: "Relire la fiche de révision", m: 20 });
+    else {
+      st.plan.t.forEach(function (t) { tasks.push({ u: "entrainement.html?type=" + GO[t], t: "Exercice : " + t, m: 20, ok: done["train-" + GO[t]] }); });
+      if (st.draft) tasks.push({ u: "examen-blanc.html", t: "Terminer l'examen blanc en cours" });
+      else if (done.examen || (Object.keys(st.train || {}).length >= 3 && Date.now() - last > 6 * 864e5)) tasks.push({ u: "examen-blanc.html", t: "Examen blanc", m: 120, ok: done.examen });
+    }
+    tasks.push(quiz);
+    document.getElementById("today").innerHTML = tasks.map(function (x) {
+      return "<li" + (x.ok ? ' class="ok"' : "") + '><a href="' + x.u + '">' + x.t + "</a>" + (x.ok ? " <small>fait</small>" : x.m ? " <small>" + x.m + " min</small>" : "") + "</li>";
+    }).join("");
+
+    document.getElementById("levels").innerHTML = '<div class="table-wrap"><table><tr><th>Thème, par priorité</th><th>Niveau</th></tr>' + rows.map(function (r) {
+      var p = r.p === undefined ? null : Math.round(r.p * 100);
+      return '<tr><td><a href="' + r.u + '">' + r.t + "</a></td><td>" + (p === null ? "Pas encore testé" : '<div class="bar lvl"><span style="width:' + p + '%"></span></div> ' + p + " %") + "</td></tr>";
+    }).join("") + "</table></div><p>La priorité combine les points aux anciens sujets (les récents comptent double) et vos résultats. Le niveau part de 0 et monte avec les exercices, le quiz, les cartes et les examens blancs.</p>";
+
+    var inp = document.getElementById("exam-date"), cd = document.getElementById("countdown");
+    inp.value = st.examDate || "";
+    cd.textContent = left === null ? "Entrez la date pour voir le compte à rebours." : left > 1 ? "Dans " + left + " jours" : left === 1 ? "Demain" : left === 0 ? "C'est aujourd'hui. Bon courage !" : "Date passée";
+    inp.addEventListener("change", function () { st.examDate = inp.value; window.BD_save(); location.reload(); });
+  })();
+
+  // Tuiles de progression
+  var tiles = [];
+  (window.BD_NAV || []).forEach(function (g) {
+    g.items.forEach(function (it) {
+      if (it.id === "accueil") return;
+      tiles.push(it);
+    });
+  });
+  var desc = {
+    "methodes": "Les recettes pas à pas des exercices qui reviennent",
+    "memo": "20 dessins à retenir, avec un mode « cacher les mots »",
+    "fiche": "Une page à relire la veille, imprimable",
+    "script": "Tout le cours en texte à écouter, en 16 pistes",
+    "bigdata-intro": "3V/5V, NoSQL, CAP, ACID, Spark",
+    "hadoop": "Écosystème, HDFS, lecture/écriture, MapReduce",
+    "dw-intro": "OLTP/OLAP, définition d'Inmon, datamart",
+    "modelisation": "Cube, faits, dimensions, étoile, flocon, constellation",
+    "etl": "Extraction, transformation, chargement",
+    "olap": "Opérations sur les cubes, ROLLUP, CUBE, GROUPING SETS",
+    "ex-2023": "Cours, HDFS, cube OLAP, WordCount",
+    "ex-2024": "Vrai/Faux et schéma en étoile",
+    "ex-2024n": "Vrai/Faux, étoile des achats, ROLLUP",
+    "ex-2018": "Sigles, QCM, clé-valeur et CRUD, HDFS",
+    "ex-ventes": "Cours DW, QCM, HDFS, étoile, flocon, constellation",
+    "ex-laitiers": "Un entrepôt de A à Z : étoile, constellation, SQL, cube",
+    "ex-resto": "Étoile, hiérarchie, second fait, relationnel, ETL",
+    "ex-2025": "Concepts, QCM, HDFS, OLAP, SQL",
+    "quiz": "Questions de cours avec score",
+    "exercices": "Nouveaux sujets avec corrigés",
+    "entrainement": "Exercices corrigés automatiquement, nouveaux chiffres à chaque fois",
+    "examen-blanc": "Un sujet sur 20, chronométré, avec les points perdus par thème",
+    "cartes": "Les listes à réciter, espacées dans le temps"
+  };
+  document.getElementById("tiles").innerHTML = tiles.map(function (it) {
+    var p = window.BD_pagePct ? window.BD_pagePct(it.id) : null;
+    return '<a class="tile" href="' + it.u + '"><b>' + it.t + "</b><small>" + (desc[it.id] || "") + "</small>" +
+      (p !== null ? '<div class="bar" title="' + p + ' % maîtrisé"><span style="width:' + p + '%"></span></div><small>' + p + " % maîtrisé</small>" : "") + "</a>";
+  }).join("");
+})();
+</script>
+</body>
+</html>

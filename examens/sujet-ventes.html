@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sujet : ventes commerciales — Révision Big Data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="ex-ventes">
+<main>
+  <h1>Sujet : ventes commerciales (étoile, flocon, constellation)</h1>
+  <p class="lead">Ancien sujet M2 WIC, année non indiquée, durée 1 h 30, 20 points : questions de cours sur l'entrepôt, QCM, HDFS d'un fichier de 100 Mo, et les trois schémas sur un même énoncé. L'énoncé des ventes est presque mot pour mot celui du <a href="2024-2025-ratt.html#ex2">rattrapage 2024-25</a>.</p>
+  <p><span class="official">Corrigé officiel</span> : réponse du corrigé de l'enseignant (les schémas sont manuscrits, recopiés ici). <span class="proposed">Corrigé proposé</span> : réponse rédigée d'après le cours.</p>
+  <div class="toolbar" data-corr-tools></div>
+
+  <h2 id="ex1">Exercice 1 : questions de cours <span class="pts">8 pts</span></h2>
+
+  <div class="q"><p class="q-text">1. Donnez deux désavantages quand le DSS et les applications OLTP se partagent les mêmes BD.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <ul>
+        <li>Le DSS ne peut utiliser que les données actuellement stockées dans les BD ; les <strong>analyses historiques</strong> sont donc souvent impossibles, car les mises à jour changent les données historiques.</li>
+        <li>L'utilisation des BD en mode multi-utilisateurs implique des <strong>opérations de verrouillage</strong> des données (locking), donc des problèmes de performances.</li>
+      </ul>
+      <p>Voir <a href="../cours/dw-intro.html">OLTP et OLAP</a>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Donnez (en une ou deux lignes) les définitions des différents schémas de conception d'un Data Warehouse.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <ul>
+        <li><strong>Étoile</strong> (star schema) : une table de faits au milieu connectée à un ensemble de tables de dimensions.</li>
+        <li><strong>Flocon</strong> (snowflake schema) : un raffinement du précédent où certaines tables de dimensions sont normalisées (donc décomposées).</li>
+        <li><strong>Constellation</strong> (galaxy schema) : plusieurs tables de faits partagent quelques tables de dimensions.</li>
+      </ul>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Dites pourquoi les données utilisées pour alimenter un Data Warehouse sont hétérogènes.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Car elles proviennent de <strong>différentes sources hétérogènes</strong> (bases de production, fichiers, sources externes). C'est l'ETL qui les rend homogènes.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">4. Que signifie une hiérarchie d'une dimension ? Donnez un exemple.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Une dimension est définie par une hiérarchie de sous-ensembles. Cette hiérarchie a plusieurs niveaux, dont chacun décrit un degré de détail pertinent pour les analyses. Exemple : jour inclus dans mois, inclus dans trimestre.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">5. Que signifient les lettres DW, DSS, OLTP, OLAP ?</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <ul>
+        <li><strong>DW</strong> : Data Warehouse</li>
+        <li><strong>DSS</strong> : Decision Support System</li>
+        <li><strong>OLTP</strong> : On-Line Transaction Processing</li>
+        <li><strong>OLAP</strong> : On-Line Analytical Processing</li>
+      </ul>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">6. Donnez les différents types des bases de données NoSQL.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Paires <strong>clé-valeur</strong>, moteurs orientés <strong>documents</strong>, orientés <strong>colonnes</strong>, orientés <strong>graphes</strong>. Voir <a href="../cours/bigdata-intro.html#nosql">NoSQL</a>.</p>
+    </div></details></div>
+
+  <h2 id="ex2">Exercice 2 : QCM <span class="pts">3 pts</span></h2>
+  <p>Pour chaque question, donnez la ou les bonnes réponses (seulement les lettres). Un demi-point par bonne réponse, soit 6 bonnes réponses. Cochez directement ici puis vérifiez.</p>
+  <div id="qcm"></div>
+  <div class="toolbar"><button class="btn red" type="button" id="qcm-check">Corriger mes réponses</button><span id="qcm-score" class="score-big" aria-live="polite"></span></div>
+
+  <h2 id="ex3">Exercice 3 : Hadoop <span class="pts">3 pts</span></h2>
+  <p>Étant donné un système Hadoop avec un name node, un secondary name node et trois (3) data nodes.</p>
+
+  <div class="q"><p class="q-text">1. Que fait-on si le name node tombe en panne ?</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Le <strong>secondary name node le remplace</strong>.</p>
+      <p>C'est la réponse attendue à cet examen. Voir la <a href="../cours/hadoop.html#hdfs">note sur le Secondary NameNode</a> pour la précision technique.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Quel est le rôle du premier data node ?</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>Le même que tout autre data node</strong> : stocker des blocs. Il n'y a pas de data node « chef ». La question est un piège.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Donnez le schéma de stockage du fichier file1.txt de taille 100 Mo sur ce système, sachant que la taille par défaut d'un bloc est 64 Mo.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>100 / 64 ≈ 1,6 donc <strong>2 blocs</strong> : A = 64 Mo, B = 36 Mo (100 − 64).</p>
+      <div class="table-wrap"><table>
+        <tr><th>Data node 1</th><th>Data node 2</th><th>Data node 3</th></tr>
+        <tr><td>A, B</td><td>A</td><td>B</td></tr>
+      </table></div>
+      <p>Name node et secondary name node : DN1 : A, B ; DN2 : A ; DN3 : B. Le corrigé met 2 copies par bloc. Avec la réplication 3 par défaut, A et B seraient chacun sur les 3 data nodes.</p>
+    </div></details></div>
+
+  <h2 id="ex4">Exercice 4 : entrepôt des ventes <span class="pts">6 pts</span></h2>
+  <p>Il s'agit de modéliser le Data Warehouse des ventes d'une entreprise commerciale. Cette entreprise vend des produits regroupés par familles de produits. Une vente correspond à un produit et un seul ; la vente est effectuée par l'un des vendeurs du service de vente spécialisé dans le produit. Le Data Warehouse doit pouvoir fournir le chiffre d'affaires des ventes d'un produit, par date, client et vendeur, ainsi que toutes les sommations possibles du chiffre d'affaires.</p>
+
+  <div class="q"><p class="q-text">1. Donnez les définitions des termes suivants : table de faits, table de dimension, indicateur ou mesure.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <ul>
+        <li><strong>Faits</strong> : les cellules remplies du cube, aux intersections des valeurs des dimensions. Ils représentent ce qu'on analyse (chiffre d'affaires, chiffre de ventes…).</li>
+        <li><strong>Dimension</strong> : une sélection de données descriptives regroupées au degré de détail désiré.</li>
+        <li><strong>Mesure</strong> : une valeur calculée dans un but d'analyse (par exemple le chiffre d'affaires), à partir des valeurs des dimensions (produit, date…).</li>
+      </ul>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Tracez le schéma conceptuel du Data Warehouse, en précisant pour chaque table sa nature (table de faits ou de dimension), ses clés et la nature des champs.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel (manuscrit)</span>
+      <p><strong>Schéma en étoile</strong> :</p>
+      <pre><code>PRODUIT (dim)  (<u>idP</u>, NomP, TypeP, Marque)
+DATE    (dim)  (<u>idD</u>, Jour, Mois, Année)
+CLIENT  (dim)  (<u>idC</u>, Nom, Adr, Tel)
+VENDEUR (dim)  (<u>idV</u>, Nom, Adr, Tel1, Tel2)
+VENTE   (fait) (#idP, #idD, #idV, #idC, Chiffre_d_affaires)   ← mesure</code></pre>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Proposez deux autres solutions avec les deux autres types de schémas conceptuels utilisés pour concevoir un Data Warehouse.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel (manuscrit)</span>
+      <p><strong>Flocon</strong> : décomposition de CLIENT, la ville sort dans sa propre table.</p>
+      <pre><code>CLIENT (<u>idC</u>, Nom, Tel, #CP)
+VILLE  (<u>CP</u>, Nom, Région)</code></pre>
+      <p><strong>Constellation</strong> : ajout d'un second fait, TRANSPORT, qui partage les dimensions DATE et PRODUIT avec VENTE.</p>
+      <pre><code>TRANSPORT (fait) (#idD, #idP, Coût_transport)   ← mesure
+DATE      (dim)  (<u>idD</u>, Jour, Mois, Année)
+PRODUIT   (dim)  (<u>idP</u>, NomP, TypeP, Marque)</code></pre>
+      <p>Autre flocon possible, plus proche de l'énoncé : PRODUIT → FAMILLE, ou VENDEUR → SERVICE. Voir le <a href="2024-2025-ratt.html#ex2">rattrapage 2024-25</a>.</p>
+    </div></details></div>
+
+  <div class="page-nav"><a href="2018-2019.html">Examen 2018-2019</a><a href="sujet-laitiers.html">Sujet : produits laitiers</a></div>
+</main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  // [question, options, index des bonnes réponses] — corrigé officiel.
+  var Q = [
+    ["Le socle technique d'Hadoop est composé de :", ["MapReduce", "NoSQL", "OLAP", "HDFS"], [0, 3]],
+    ["Un Data Warehouse est une collection de données :", ["Formatées", "Historisées", "Volatiles"], [1]],
+    ["Un Data Warehouse est une collection de données organisées pour faire :", ["Du décisionnel", "Du transactionnel", "De l'analyse"], [0, 2]],
+    ["Une dimension dans un Data Warehouse est représentée sous forme d'une :", ["Ligne", "Colonne", "Table"], [2]]
+  ];
+  var N = 6, P = 0.5, MAX = "3";
+  var L = "abcde";
+  var box = document.getElementById("qcm");
+  box.innerHTML = Q.map(function (q, i) {
+    return '<div class="qcard" data-i="' + i + '"><p class="qtitle">' + (i + 1) + ". " + q[0] + "</p>" +
+      q[1].map(function (o, j) {
+        return '<label class="opt"><input type="checkbox" value="' + j + '"><span>' + L[j] + ". " + o + "</span></label>";
+      }).join("") + "</div>";
+  }).join("");
+  document.getElementById("qcm-check").addEventListener("click", function () {
+    var good = 0, chosen = 0;
+    box.querySelectorAll(".qcard").forEach(function (card) {
+      var q = Q[+card.getAttribute("data-i")];
+      card.querySelectorAll(".opt").forEach(function (lab) {
+        var inp = lab.querySelector("input"), j = +inp.value, ok = q[2].indexOf(j) !== -1;
+        lab.classList.remove("right", "wrong", "missed");
+        if (inp.checked) { chosen++; if (ok) { good++; lab.classList.add("right"); } else lab.classList.add("wrong"); }
+        else if (ok) lab.classList.add("missed");
+      });
+    });
+    var msg = good + " / " + N + " bonnes réponses, soit " + String(good * P).replace(".", ",") + " / " + MAX;
+    if (chosen > N) msg += " (vous en avez coché " + chosen + ", plus que les " + N + " attendues)";
+    document.getElementById("qcm-score").textContent = msg;
+  });
+})();
+</script>
+</body>
+</html>

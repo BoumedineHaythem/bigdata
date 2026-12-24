@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartes de rappel — Révision Big Data</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="" data-page="cartes">
+<main>
+  <h1>Cartes de rappel</h1>
+  <p class="lead">Les listes à réciter par cœur. Répondez à voix haute ou par écrit <strong>avant</strong> de retourner la carte. Une carte sue revient de plus en plus tard, une carte ratée revient tout de suite.</p>
+  <p id="info" class="note-red" aria-live="polite"></p>
+  <div id="card"></div>
+  <p class="legend no-print">Clavier : Espace pour retourner, puis 1, 2 ou 3.</p>
+  <div class="page-nav"><a href="fiche.html">Fiche de révision</a><a href="quiz.html">Quiz</a></div>
+</main>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/cartes-data.js"></script>
+<script>
+(function () {
+  var C = window.BD_CARTES, st = window.BD_state(), today = window.BD_day();
+  var GAP = [0, 1, 2, 4, 7, 14], NEW_MAX = 10;
+  st.cards = st.cards || {};
+  var box = document.getElementById("card"), info = document.getElementById("info");
+  var queue = [], seen = 0, flipped = false;
+  function fill(extra) {
+    var due = C.filter(function (c) { var s = st.cards[c.id]; return s && s.d <= today; });
+    var started = C.filter(function (c) { var s = st.cards[c.id]; return s && s.n === today; }).length;
+    var fresh = C.filter(function (c) { return !st.cards[c.id]; }).slice(0, extra ? NEW_MAX : Math.max(0, NEW_MAX - started));
+    queue = due.concat(fresh);
+  }
+  function show() {
+    flipped = false;
+    if (!queue.length) {
+      window.BD_done("cartes");
+      var left = C.filter(function (c) { return !st.cards[c.id]; }).length;
+      info.textContent = "Terminé pour aujourd'hui." + (seen ? " " + seen + " réponses données." : "") + " Revenez demain : c'est l'espacement qui fixe la mémoire.";
+      box.innerHTML = left ? '<button class="btn" type="button" id="more">Apprendre ' + Math.min(left, NEW_MAX) + " nouvelles cartes de plus</button>" : "";
+      if (left) document.getElementById("more").onclick = function () { fill(true); show(); };
+      return;
+    }
+    var c = queue[0];
+    info.textContent = queue.length + (queue.length > 1 ? " cartes restantes" : " carte restante") + (st.cards[c.id] ? "" : ". Nouvelle carte");
+    box.innerHTML = '<div class="qcard"><div class="qmeta">' + c.th + '</div><p class="qtitle">' + c.q + "</p>" +
+      '<div id="back" hidden><ul>' + c.k.map(function (k) { return "<li>" + k.replace(/&/g, "&amp;") + "</li>"; }).join("") + "</ul>" +
+      (c.n ? "<p>À l'examen, " + c.n + " suffisent.</p>" : "") +
+      '<div class="toolbar"><button class="btn red" type="button" data-r="0">1. Raté</button><button class="btn" type="button" data-r="1">2. Incomplet</button><button class="btn" type="button" data-r="2">3. Tout su</button></div></div>' +
+      '<button class="btn" type="button" id="flip">Retourner</button></div>';
+  }
+  function flip() { flipped = true; document.getElementById("back").hidden = false; document.getElementById("flip").remove(); }
+  function rate(r) {
+    var c = queue.shift(), s = st.cards[c.id] || { b: 0, n: today };
+    s.b = r === 2 ? Math.min(s.b + 1, GAP.length - 1) : r === 1 ? Math.max(1, s.b - 1) : 0;
+    s.d = today + GAP[s.b];
+    // Pas de rappel prévu après l'examen : on ramène à la veille.
+    var ex = window.BD_examDay();
+    if (ex !== null && ex > today + 1 && s.d >= ex) s.d = ex - 1;
+    st.cards[c.id] = s;
+    if (r === 0) queue.splice(Math.min(3, queue.length), 0, c);
+    seen++;
+    window.BD_perf(c.th, r / 2, 0.1);
+    show();
+  }
+  box.addEventListener("click", function (e) {
+    if (e.target.id === "flip") flip();
+    var b = e.target.closest("[data-r]"); if (b) rate(+b.getAttribute("data-r"));
+  });
+  document.addEventListener("keydown", function (e) {
+    if (/INPUT|SELECT|TEXTAREA|BUTTON|A/.test(document.activeElement.tagName) && document.activeElement !== document.body && e.key === " ") return;
+    if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName) || !queue.length) return;
+    if (e.key === " " && !flipped) { e.preventDefault(); flip(); }
+    else if (flipped && /^[123]$/.test(e.key)) rate(+e.key - 1);
+  });
+  fill(false); show();
+})();
+</script>
+</body>
+</html>

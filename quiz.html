@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz — Révision Big Data</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="" data-page="quiz">
+<main>
+  <h1>Quiz</h1>
+  <p class="lead">Questions de cours tirées des diapositives et des anciens sujets. Une question peut avoir plusieurs bonnes réponses, comme au QCM 2025-26. Vos erreurs sont gardées pour le mode « revoir mes erreurs » : une question ratée en sort après deux bonnes réponses.</p>
+
+  <div class="quiz-bar">
+    <label for="theme">Thème</label>
+    <select id="theme"></select>
+    <label for="mode">Questions</label>
+    <select id="mode">
+      <option value="all">Toutes, dans le désordre</option>
+      <option value="10">10 au hasard</option>
+      <option value="errors">Revoir mes erreurs</option>
+    </select>
+    <button class="btn" type="button" id="start">Commencer</button>
+  </div>
+  <p id="info" class="note-red" aria-live="polite"></p>
+  <div id="quiz"></div>
+  <div class="toolbar" id="end" hidden>
+    <button class="btn red" type="button" id="finish">Voir mon score</button>
+    <span id="score" class="score-big" aria-live="polite"></span>
+  </div>
+</main>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/quiz-data.js"></script>
+<script>
+(function () {
+  var Q = window.BD_QUIZ;
+  var st = window.BD_state();
+  st.wrong = st.wrong || {};
+  var themes = ["Tous"];
+  Q.forEach(function (q) { if (themes.indexOf(q.th) === -1) themes.push(q.th); });
+  var sel = document.getElementById("theme");
+  sel.innerHTML = themes.map(function (t) { return "<option>" + t + "</option>"; }).join("");
+  var params = new URLSearchParams(location.search);
+  if (params.get("theme")) sel.value = params.get("theme");
+  if (params.get("mode")) document.getElementById("mode").value = params.get("mode");
+
+  var box = document.getElementById("quiz");
+  var current = [];
+  var answered = 0;
+
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  function start() {
+    var th = sel.value, mode = document.getElementById("mode").value;
+    var list = Q.filter(function (q) { return th === "Tous" || q.th === th; });
+    if (mode === "errors") list = list.filter(function (q) { return st.wrong[q.id]; });
+    list = shuffle(list.slice());
+    if (mode === "10") list = list.slice(0, 10);
+    current = list; answered = 0;
+    document.getElementById("score").textContent = "";
+    var info = document.getElementById("info");
+    if (!list.length) {
+      box.innerHTML = "";
+      document.getElementById("end").hidden = true;
+      info.textContent = mode === "errors" ? "Aucune erreur enregistrée pour ce thème. Faites d'abord le quiz en mode « Toutes »." : "Aucune question pour ce thème.";
+      return;
+    }
+    info.textContent = list.length + " questions. Cochez puis cliquez sur « Valider » sous chaque question.";
+    box.innerHTML = list.map(function (q, i) {
+      var multi = q.a.length > 1;
+      return '<div class="qcard" data-id="' + q.id + '"><div class="qmeta">' + q.th + " · question " + (i + 1) + "/" + list.length +
+        (multi ? " · plusieurs réponses" : " · une réponse") + '</div><p class="qtitle">' + q.q + "</p>" +
+        q.o.map(function (o, j) {
+          return '<label class="opt"><input type="' + (multi ? "checkbox" : "radio") + '" name="' + q.id + '" value="' + j + '"><span>' + o + "</span></label>";
+        }).join("") +
+        '<button class="btn small" type="button" data-check>Valider</button><div class="expl" hidden></div></div>';
+    }).join("");
+    document.getElementById("end").hidden = false;
+  }
+
+  box.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-check]");
+    if (!b) return;
+    var card = b.closest(".qcard");
+    var q = Q.filter(function (x) { return x.id === card.getAttribute("data-id"); })[0];
+    var ok = true;
+    card.querySelectorAll(".opt").forEach(function (lab) {
+      var inp = lab.querySelector("input"), j = +inp.value, good = q.a.indexOf(j) !== -1;
+      inp.disabled = true;
+      if (inp.checked && good) lab.classList.add("right");
+      else if (inp.checked && !good) { lab.classList.add("wrong"); ok = false; }
+      else if (!inp.checked && good) { lab.classList.add("missed"); ok = false; }
+    });
+    b.remove();
+    card.setAttribute("data-ok", ok ? "1" : "0");
+    var v = document.createElement("span");
+    v.className = "verdict " + (ok ? "ok" : "ko");
+    v.textContent = ok ? "Juste" : "À revoir";
+    card.appendChild(v);
+    var ex = card.querySelector(".expl");
+    ex.hidden = false;
+    ex.innerHTML = (ok ? "" : "<strong>Réponse : " + q.a.map(function (j) { return q.o[j]; }).join(", ") + ".</strong> ") + q.e;
+    // Il faut deux bonnes réponses pour sortir une question des erreurs.
+    if (!ok) st.wrong[q.id] = 2;
+    else if (st.wrong[q.id] > 1) st.wrong[q.id]--;
+    else delete st.wrong[q.id];
+    window.BD_perf(window.BD_QTH[q.th], ok ? 1 : 0, 0.08);
+    if (answered + 1 >= Math.min(10, current.length)) window.BD_done("quiz");
+    answered++;
+  });
+
+  document.getElementById("finish").addEventListener("click", function () {
+    var cards = box.querySelectorAll(".qcard");
+    var done = box.querySelectorAll(".qcard[data-ok]");
+    var good = box.querySelectorAll('.qcard[data-ok="1"]').length;
+    var n = cards.length, d = done.length;
+    if (!d) { document.getElementById("score").textContent = "Validez au moins une question."; return; }
+    var txt = good + " / " + d + " justes, soit " + String(Math.round(good / d * 200) / 10).replace(".", ",") + " / 20";
+    if (d < n) txt += " (" + (n - d) + " questions pas encore faites)";
+    document.getElementById("score").textContent = txt;
+  });
+
+  document.getElementById("start").addEventListener("click", start);
+  start();
+})();
+</script>
+</body>
+</html>

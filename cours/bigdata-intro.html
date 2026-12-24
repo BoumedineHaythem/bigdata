@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big Data : concepts — Révision Big Data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="bigdata-intro" data-track>
+<main>
+  <h1>Big Data : concepts</h1>
+  <p class="lead">Définition, les 3V puis 5V, NoSQL, CAP et ACID, Hadoop et Spark en bref. Environ 28 points sur les huit anciens sujets, surtout en questions de cours, en Vrai/Faux et en QCM. Le sujet 2018-19 fait aussi transformer une table en base clé-valeur avec des opérations CRUD.</p>
+
+  <h2 id="definition">Définition</h2>
+  <p>Le <strong>Big Data</strong> désigne un ensemble de technologies et de méthodes pour <strong>collecter, stocker, traiter et analyser des volumes massifs et variés de données en un temps raisonnable</strong>. C'est à la fois un phénomène et un concept qui s'appuie sur des solutions techniques.</p>
+  <ul>
+    <li>Littéralement : données massives, ou méga-données, trop volumineuses, trop rapides ou trop variées pour les outils classiques.</li>
+    <li>En pratique : les technologies, architectures et méthodes (NoSQL, Hadoop, Spark…) qui permettent de les exploiter.</li>
+  </ul>
+  <div class="box warn"><div class="box-title">Piège du Vrai/Faux <a class="tombe" href="../examens/2024-2025-ratt.html#vf">tombé en 2024-25</a></div>
+    <p>« Le Big Data se réfère <em>uniquement</em> à des données extrêmement volumineuses… sans prendre en compte leur qualité » : <strong>Faux</strong>. Le Big Data n'est pas seulement la taille, c'est surtout la capacité à exploiter les données. Méfiez-vous des mots « uniquement », « seulement », « automatiquement ».</p>
+  </div>
+  <p>Constat de départ : environ 400 exaoctets de données créés chaque jour en 2024 (≈ 149 Zo sur l'année). Les SGBD et Data Warehouses classiques ne suffisent plus pour ces volumes, ces vitesses et ces données souvent non structurées ou semi-structurées.</p>
+
+  <h2 id="dw-vs-bigdata">Data Warehouse et Big Data</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Aspect</th><th>Data Warehouse</th><th>Big Data</th></tr>
+    <tr><td>Type de données</td><td>Structurées</td><td>Tous types : structurées, semi-structurées, non structurées</td></tr>
+    <tr><td>Volume</td><td>Go à pétaoctets</td><td>Pétaoctets, exaoctets</td></tr>
+    <tr><td>Architecture</td><td>Centralisée</td><td>Distribuée</td></tr>
+    <tr><td>Traitement</td><td>Batch, SQL</td><td>Batch et flux (Hadoop, Spark)</td></tr>
+    <tr><td>Objectif</td><td>Décisionnel interne</td><td>Décisionnel global et prédictif</td></tr>
+  </table></div>
+  <p><strong>Le Big Data ne remplace pas le Data Warehouse, il l'étend</strong> à de nouveaux types et volumes de données.</p>
+
+  <h3>Big Data et bases de données traditionnelles <a class="tombe" href="../examens/2025-2026-type.html#ex1">tombé en 2025-26</a></h3>
+  <div class="table-wrap"><table>
+    <tr><th>Bases de données traditionnelles</th><th>Big Data</th></tr>
+    <tr><td>Données structurées</td><td>Structurées, semi-structurées et non structurées</td></tr>
+    <tr><td>Volumes modérés</td><td>Volumes massifs (To, Po)</td></tr>
+    <tr><td>Scalabilité verticale (machine plus puissante)</td><td>Scalabilité horizontale (plus de machines)</td></tr>
+    <tr><td>Transactions ACID</td><td>Tolérance à une éventuelle incohérence</td></tr>
+  </table></div>
+  <figure class="memo" data-memo="scalabilite"></figure>
+
+  <h2 id="unites">Unités de mesure</h2>
+  <p>Un bit vaut 0 ou 1, un octet vaut 8 bits. Chaque unité supérieure vaut 1024 (2<sup>10</sup>) fois la précédente en usage informatique, ou 1000 (10<sup>3</sup>) en SI.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Unité</th><th>Symbole</th><th>Valeur</th></tr>
+    <tr><td>Kilo-octet</td><td>Ko</td><td>2<sup>10</sup> o ≈ 10<sup>3</sup> o</td></tr>
+    <tr><td>Méga-octet</td><td>Mo</td><td>2<sup>20</sup> o ≈ 10<sup>6</sup> o</td></tr>
+    <tr><td>Giga-octet</td><td>Go</td><td>2<sup>30</sup> o ≈ 10<sup>9</sup> o</td></tr>
+    <tr><td>Téra-octet</td><td>To</td><td>2<sup>40</sup> o ≈ 10<sup>12</sup> o</td></tr>
+    <tr><td>Péta-octet</td><td>Po</td><td>2<sup>50</sup> o ≈ 10<sup>15</sup> o</td></tr>
+    <tr><td>Exa-octet</td><td>Eo</td><td>2<sup>60</sup> o ≈ 10<sup>18</sup> o</td></tr>
+    <tr><td>Zetta-octet</td><td>Zo</td><td>2<sup>70</sup> o ≈ 10<sup>21</sup> o</td></tr>
+    <tr><td>Yotta-octet</td><td>Yo</td><td>2<sup>80</sup> o ≈ 10<sup>24</sup> o</td></tr>
+  </table></div>
+  <p>Ordre à retenir : <strong>Ko, Mo, Go, To, Po, Eo, Zo, Yo</strong>. Exemple du cours : 400 Eo par jour × 365 = 146 000 Eo ≈ 146 Zo par an (1 Zo = 1000 Eo).</p>
+  <figure class="memo" data-memo="unites"></figure>
+  <p>Repère historique : l'IBM RAMAC 305 (1956) stockait 5 Mo sur 50 disques de 60 cm, pesait une tonne et coûtait 50 000 $. Aujourd'hui, quelques unités flash stockent plusieurs Po.</p>
+
+  <h2 id="v">Les 3V puis les 5V <a class="tombe" href="../examens/2023-2024.html#ex1">tombé 3 fois</a></h2>
+  <p>Selon le Gartner, le Big Data répond à une triple problématique, la <strong>règle des 3V</strong> :</p>
+  <div class="table-wrap"><table>
+    <tr><th>V</th><th>Définition</th><th>Exemple</th></tr>
+    <tr><td><strong>Volume</strong></td><td>Quantité énorme de données à stocker et traiter</td><td>Réseaux sociaux, logs, vidéos HD, IoT</td></tr>
+    <tr><td><strong>Vélocité</strong></td><td>Vitesse (fréquence) de création, collecte, partage et analyse des données</td><td>Transactions en ligne, streaming, bourse</td></tr>
+    <tr><td><strong>Variété</strong></td><td>Multiplicité des formats et des sources (non structurées, organisées, open…)</td><td>Texte, image, vidéo, son, capteurs</td></tr>
+  </table></div>
+  <p>D'autres ajoutent deux V pour la <strong>règle des 5V</strong> :</p>
+  <div class="table-wrap"><table>
+    <tr><th>V</th><th>Définition</th><th>Exemple</th></tr>
+    <tr><td><strong>Véracité</strong></td><td>Fiabilité, qualité, précision, absence d'erreurs</td><td>Données issues de sources non fiables</td></tr>
+    <tr><td><strong>Valeur</strong></td><td>Capacité à produire un impact concret, à extraire des connaissances utiles</td><td>Décision, prévision, optimisation</td></tr>
+  </table></div>
+  <p>Le corrigé 2025-26 accepte aussi la <strong>Variabilité</strong> : fluctuations de structure ou de fréquence des données.</p>
+  <p>Les 3 premiers V décrivent les défis techniques, les 2 derniers la dimension humaine et stratégique : transformer la donnée en valeur fiable.</p>
+  <figure class="memo" data-memo="v5"></figure>
+  <div class="box warn"><div class="box-title">Pièges du Vrai/Faux</div>
+    <ul>
+      <li>« La véracité concerne uniquement la vitesse… les informations sont automatiquement fiables » : <strong>Faux</strong>. La vitesse, c'est la vélocité ; la véracité, c'est la fiabilité.</li>
+      <li>« La valeur représente l'utilité potentielle ou le bénéfice concret… » : <strong>Vrai</strong>.</li>
+      <li>« Le Big Data se caractérise par la Centralisation » : <strong>Faux</strong>, il est distribué.</li>
+    </ul>
+  </div>
+
+  <h2 id="solutions">Les solutions techniques</h2>
+  <p>Les 5V posent quatre défis : stocker des volumes immenses, traiter des flux continus, analyser des formats hétérogènes, garantir la fiabilité et extraire de la valeur. Réponse : un écosystème d'outils.</p>
+  <ul>
+    <li><strong>Hadoop</strong> : stockage et traitement distribués (HDFS + MapReduce).</li>
+    <li><strong>Spark</strong> : traitement rapide en mémoire.</li>
+    <li><strong>NoSQL</strong> : stockage flexible et scalable (MongoDB, Cassandra…).</li>
+    <li><strong>Kafka, Flink</strong> : flux en temps réel.</li>
+  </ul>
+  <div class="table-wrap"><table>
+    <tr><th>Bases NoSQL</th><th>Traitement distribué</th><th>Traitement en mémoire</th></tr>
+    <tr><td>Modèles non relationnels : clé/valeur, document, colonne, graphe</td><td>Tâches exécutées sur plusieurs nœuds en parallèle (massivement parallèle)</td><td>Données chargées en RAM pour réduire la latence</td></tr>
+    <tr><td>Passage à l'échelle horizontal</td><td>Hadoop MapReduce, Spark</td><td>Spark (calcul), Redis (clé/valeur)</td></tr>
+    <tr><td>MongoDB, Cassandra, Neo4j, Redis</td><td></td><td></td></tr>
+  </table></div>
+
+  <h2 id="nosql">NoSQL <a class="tombe" href="../examens/2023-2024.html#ex1">tombé 2 fois</a></h2>
+  <p><strong>NoSQL signifie « Not only SQL »</strong> : des bases non relationnelles, et pas « pas de SQL du tout ».</p>
+  <h3>Les 4 types de bases NoSQL</h3>
+  <ol>
+    <li><strong>Clé-valeur</strong> : une clé donne une valeur (Redis).</li>
+    <li><strong>Orientées documents</strong> : documents JSON/XML (MongoDB).</li>
+    <li><strong>Orientées colonnes</strong> : données rangées par colonnes (Cassandra, HBase).</li>
+    <li><strong>Orientées graphes</strong> : nœuds et relations (Neo4j).</li>
+  </ol>
+  <figure class="memo" data-memo="nosql"></figure>
+  <h3>Pourquoi NoSQL en Big Data <a class="tombe" href="../examens/2025-2026-type.html#ex1">tombé en 2025-26</a></h3>
+  <ul>
+    <li>Scalabilité horizontale.</li>
+    <li>Flexibilité du schéma (pas de schéma rigide).</li>
+    <li>Tolérance aux pannes.</li>
+    <li>Meilleure gestion des données non structurées.</li>
+  </ul>
+  <p>Les NoSQL sont adaptées aux données massives, mais elles <strong>ne remplacent pas totalement</strong> les bases relationnelles et n'utilisent <strong>pas toujours un schéma rigide</strong> (deux mauvaises réponses du QCM 2025-26).</p>
+
+  <h2 id="cap">Théorème CAP</h2>
+  <p>Un système distribué <strong>ne peut garantir que deux des trois propriétés</strong> suivantes en même temps :</p>
+  <ul>
+    <li><strong>C, Cohérence</strong> : tous les nœuds voient les mêmes données au même moment.</li>
+    <li><strong>A, Disponibilité</strong> (Availability) : chaque requête reçoit une réponse.</li>
+    <li><strong>P, Tolérance au partitionnement</strong> : le système survit à une coupure réseau.</li>
+  </ul>
+  <p>En cas de partition, il faut choisir entre C et A.</p>
+  <figure class="memo" data-memo="cap"></figure>
+  <ul>
+    <li>Tendance <strong>CP</strong> : HBase, MongoDB (configuration par défaut). Exemple : un paiement bancaire préfère la cohérence.</li>
+    <li>Tendance <strong>AP</strong> : Cassandra, DynamoDB. Exemple : un fil d'actualité sociale préfère rester disponible.</li>
+    <li>Les bases relationnelles classiques privilégient la cohérence (ACID).</li>
+  </ul>
+  <p><span class="note-red">Vrai/Faux 2024-25, question 2 : « le théorème CAP stipule qu'un SGBD ne peut satisfaire que deux de ces trois propriétés » → Vrai.</span></p>
+
+  <h2 id="acid">ACID et modèles de données</h2>
+  <p>Une transaction (Insert, Update, Delete) dans une base relationnelle doit respecter les <strong>quatre</strong> propriétés ACID, toutes, pas trois sur quatre :</p>
+  <div class="table-wrap"><table>
+    <tr><th>Propriété</th><th>Définition</th></tr>
+    <tr><td><strong>Atomicité</strong></td><td>La transaction se fait au complet ou pas du tout.</td></tr>
+    <tr><td><strong>Cohérence</strong></td><td>La transaction amène le système d'un état valide à un autre état valide.</td></tr>
+    <tr><td><strong>Isolation</strong></td><td>La transaction s'exécute comme si elle était seule sur le système.</td></tr>
+    <tr><td><strong>Durabilité</strong></td><td>Une fois confirmée (commit), elle demeure enregistrée, même après une panne.</td></tr>
+  </table></div>
+  <figure class="memo" data-memo="acid"></figure>
+  <div class="box warn"><div class="box-title">Pièges du Vrai/Faux 2024-25</div>
+    <ul>
+      <li>« Il suffit de satisfaire trois propriétés sur quatre (ACID) » : <strong>Faux</strong>, il faut les quatre.</li>
+      <li>« L'atomicité garantit que la base passe d'un état valide à un autre » : <strong>Faux</strong>, c'est la cohérence.</li>
+      <li>« La consistance veut dire qu'après le commit, les changements sont persistants » : selon le cours, c'est la <strong>durabilité</strong>, donc la phrase est fausse. Le corrigé officiel indique pourtant V : voir <a href="../examens/2024-2025-ratt.html#vf">la note sur ce corrigé</a>.</li>
+      <li>« Une transaction est un ensemble d'opérations CRUD dans une base NoSQL pour assurer la cohérence » : <strong>Faux</strong>, les transactions ACID sont propres au relationnel.</li>
+    </ul>
+  </div>
+  <h3>Modèles de données (Vrai/Faux 2024-25)</h3>
+  <ul>
+    <li><strong>Modèle relationnel</strong> : les données sont organisées en relations (tables), ensembles de tuples ; chaque tuple est un enregistrement.</li>
+    <li><strong>Modèle hiérarchique</strong> : données en arbre (un parent, plusieurs enfants).</li>
+    <li><strong>Modèle réseau</strong> : un enregistrement peut avoir plusieurs parents (graphe d'enregistrements).</li>
+    <li><strong>Modèle graphe</strong> (NoSQL) : adapté aux données très connectées (réseaux sociaux, recommandation, fraude).</li>
+  </ul>
+
+  <h2 id="hadoop-spark">Hadoop, MapReduce et Spark en bref</h2>
+  <p><strong>Hadoop</strong> est un framework <strong>open source</strong> de stockage distribué et de traitement parallèle de données massives, sur du matériel standard. Les données sont découpées en blocs répartis sur plusieurs nœuds, et traitées localement sur chaque nœud.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Couche</th><th>Composants</th><th>Rôle</th></tr>
+    <tr><td>Stockage</td><td>HDFS</td><td>Stocke les données sur plusieurs machines</td></tr>
+    <tr><td>Traitement</td><td>MapReduce (Spark s'y greffe)</td><td>Divise les tâches et agrège les résultats</td></tr>
+    <tr><td>Gestion et outils</td><td>YARN, Hive, Pig, HBase</td><td>Planifie, interroge, étend Hadoop</td></tr>
+  </table></div>
+  <p><strong>MapReduce</strong> : modèle de calcul parallèle créé par Google, « diviser pour régner ». Map applique une fonction à chaque portion de données ; Reduce agrège les résultats.</p>
+  <ul>
+    <li>Avantages : scalabilité, tolérance aux pannes (un autre nœud reprend la tâche), adapté au batch massif.</li>
+    <li>Limites : peu performant en interactif ou temps réel, plusieurs passes coûteuses en lecture/écriture disque. D'où Spark.</li>
+  </ul>
+  <p><strong>Spark</strong> : traitement distribué <strong>en mémoire</strong> (RAM) au lieu de relire le disque à chaque étape. Jusqu'à 10 à 100 fois plus rapide que MapReduce sur les calculs itératifs. Il gère batch, streaming (micro-batch), SQL, machine learning (MLlib) et graphes, avec des API Python (PySpark), Java, Scala et R, et reste compatible HDFS, YARN, Hive.</p>
+  <p>Détails : <a href="hadoop.html">page Hadoop, HDFS, MapReduce</a>.</p>
+
+  <h2 id="acteurs">Acteurs, usages et métiers</h2>
+  <ul>
+    <li><strong>Éditeurs</strong> (Cloudera, Databricks, Snowflake, Teradata) : créent les technologies.</li>
+    <li><strong>Intégrateurs</strong> (Capgemini, Sopra Steria, Accenture, Atos) : mettent en place les solutions.</li>
+    <li><strong>PME et start-ups</strong> : expertise ciblée sur un maillon (collecte, qualité des données…).</li>
+  </ul>
+  <p>Usages : banque (fraude en temps réel, comportement client, scoring de crédit), santé (dossiers médicaux, prédiction de maladies, ressources hospitalières).</p>
+  <p>Métiers : <strong>Data Engineer</strong> (pipelines et infrastructure), <strong>Data Analyst</strong> (SQL et BI pour la décision), <strong>Data Scientist</strong> (statistiques, machine learning), <strong>Architecte de données</strong> (choix DW, Data Lake, Lakehouse et gouvernance).</p>
+  <p>Idée finale du cours : « le Big Data, c'est moins la taille des données que la capacité à les exploiter ».</p>
+
+  <h2 id="exos">Exercices de synthèse du cours</h2>
+  <div class="q"><p class="q-text">1. Un fichier de 1 Go est stocké dans HDFS (blocs de 128 Mo, réplication 3). Combien de blocs, et quel espace disque total ?</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><p>1 Go = 1024 Mo. 1024 / 128 = 8 blocs exactement. Avec la réplication 3 : 8 × 3 = 24 copies de blocs, soit 3 × 1024 = 3072 Mo = 3 Go d'espace disque.</p></div></details></div>
+  <div class="q"><p class="q-text">2. Classez par V : transactions boursières, tweets, capteurs IoT.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><p>Transactions boursières : <strong>Vélocité</strong> (très rapides, temps réel). Tweets : <strong>Variété</strong> (texte libre, images, liens) et aussi Véracité (sources non fiables). Capteurs IoT : <strong>Volume</strong> (flux continu énorme) et Vélocité.</p></div></details></div>
+  <div class="q"><p class="q-text">3. Data Warehouse, Data Lake ou Lakehouse ? Rapports financiers mensuels ; logs bruts et modèles ML ; les deux besoins à la fois.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><p>Rapports financiers mensuels : <strong>Data Warehouse</strong> (données structurées, batch). Logs bruts et ML : <strong>Data Lake</strong> (données brutes de tous formats). Les deux : <strong>Lakehouse</strong>.</p></div></details></div>
+  <div class="q"><p class="q-text">4. CAP : un paiement bancaire et un fil d'actualité sociale choisissent-ils CP ou AP ?</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><p>Paiement bancaire : <strong>CP</strong>, on ne peut pas accepter un solde incohérent ; mieux vaut refuser une requête. Fil d'actualité : <strong>AP</strong>, il vaut mieux répondre toujours, même avec un message en retard.</p></div></details></div>
+  <div class="q"><p class="q-text">5. Convertissez 400 Eo par jour en Zo par an.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><p>400 × 365 = 146 000 Eo par an. 1 Zo = 1000 Eo, donc ≈ <strong>146 Zo par an</strong> (le cours cite ≈ 149 Zo pour 2024).</p></div></details></div>
+
+  <div class="page-nav"><a href="../index.html">Tableau de bord</a><a href="hadoop.html">Hadoop, HDFS, MapReduce</a></div>
+</main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/memo.js"></script>
+</body>
+</html>

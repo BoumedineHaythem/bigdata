@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modélisation — Révision Big Data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="modelisation" data-track>
+<main>
+  <h1>Modélisation des entrepôts</h1>
+  <p class="lead">Cube, faits, dimensions, hiérarchies, et les schémas en étoile, flocon et constellation. C'est le thème qui pèse le plus : environ 70 points sur les huit anciens sujets, dont 10 points d'un coup au rattrapage 2024-25 et presque tout le <a href="../examens/sujet-laitiers.html">sujet produits laitiers</a> et le <a href="../examens/sujet-restaurant.html">sujet Allo jibli</a>.</p>
+
+  <h2 id="cube">Le cube de données</h2>
+  <ul>
+    <li><strong>Deux dimensions</strong> se représentent par un tableau (ex. appartements × énergies).</li>
+    <li><strong>Trois dimensions</strong> se représentent en empilant des tableaux à deux dimensions : c'est un <strong>cube</strong> (ex. un tableau par année).</li>
+    <li>Au-delà de trois dimensions, on parle encore de cube (ou <strong>hypercube</strong>), même si on ne sait plus le dessiner.</li>
+  </ul>
+  <p><strong>Définition</strong> : un cube de données est une structure de données multidimensionnelle qui permet le stockage et l'analyse des données suivant ses n dimensions.</p>
+  <figure>
+    <svg viewBox="0 0 520 250" role="img" aria-labelledby="cube-t">
+      <title id="cube-t">Cube de consommations : dimensions Logements, Énergies et Eau, Année</title>
+      <polygon points="120,80 330,80 400,30 190,30" class="svg-fill"/>
+      <polygon points="330,80 400,30 400,170 330,220" class="svg-fill"/>
+      <rect x="120" y="80" width="210" height="140" class="svg-fill"/>
+      <g class="svg-line" stroke-width="1">
+        <line x1="190" y1="80" x2="190" y2="220"/><line x1="260" y1="80" x2="260" y2="220"/>
+        <line x1="120" y1="127" x2="330" y2="127"/><line x1="120" y1="173" x2="330" y2="173"/>
+        <line x1="353" y1="63" x2="353" y2="203"/><line x1="377" y1="47" x2="377" y2="187"/>
+        <line x1="143" y1="63" x2="353" y2="63"/><line x1="167" y1="47" x2="377" y2="47"/>
+      </g>
+      <rect x="260" y="80" width="70" height="47" class="svg-fact"/>
+      <text class="svg-tr" x="295" y="109" text-anchor="middle">4550</text>
+      <text class="svg-t" x="155" y="240" text-anchor="middle">Électricité</text><text class="svg-t" x="225" y="240" text-anchor="middle">Gaz</text><text class="svg-t" x="295" y="240" text-anchor="middle">Eau</text>
+      <text class="svg-t" x="112" y="108" text-anchor="end">Appart. 1</text><text class="svg-t" x="112" y="154" text-anchor="end">Appart. 2</text><text class="svg-t" x="112" y="200" text-anchor="end">Appart. 3</text>
+      <text class="svg-t" x="410" y="178" >2023</text><text class="svg-t" x="410" y="110">2022</text><text class="svg-t" x="410" y="40">2021</text>
+      <text class="svg-tb" x="20" y="30">Logements</text><text class="svg-tb" x="440" y="24">Année</text>
+    </svg>
+    <figcaption>Chaque cellule est un fait : la consommation d'eau de l'appartement 1 en 2023 vaut 4550 (sujet 2023-24). Ici l'année 2023 est en façade.</figcaption>
+  </figure>
+
+  <h2 id="dimension">Dimensions et hiérarchies <a class="tombe" href="../examens/sujet-laitiers.html#etoile">tombé 3 fois</a></h2>
+  <p>Une <strong>dimension</strong> est un axe d'analyse. Elle a deux objectifs :</p>
+  <ul>
+    <li>la <strong>sélection</strong> des données descriptives ;</li>
+    <li>le <strong>regroupement</strong> des données au degré de détail voulu.</li>
+  </ul>
+  <p>Une dimension est définie par une <strong>hiérarchie</strong> de sous-ensembles : jour est inclus dans mois, inclus dans trimestre, inclus dans année. Chaque niveau décrit un degré de détail ; le niveau le plus élevé (la racine) décrit la dimension entière (« Temps »).</p>
+  <div class="table-wrap"><table>
+    <tr><th>Dimension</th><th>Hiérarchie (du plus fin au plus large)</th></tr>
+    <tr><td>Temps <a class="tombe" href="../examens/2024-2025-ratt.html#ex2">tombé en 2024-25</a></td><td>Jour → Mois → Trimestre → Année</td></tr>
+    <tr><td>Lieu</td><td>Ville → Région → Pays</td></tr>
+    <tr><td>Produit</td><td>Produit → Famille (catégorie) → Type. Ex. romans, enfants, sciences → livres → produits</td></tr>
+    <tr><td>Client</td><td>Client → Catégorie → Segment</td></tr>
+    <tr><td>Vendeur</td><td>Vendeur → Service de vente</td></tr>
+  </table></div>
+  <figure class="memo" data-memo="hierarchie"></figure>
+  <p>Certaines dimensions ont aussi des <strong>propriétés non hiérarchiques</strong>, de simples informations descriptives : le nombre d'habitants d'une ville, la surface d'une région.</p>
+
+  <h2 id="faits">Faits, mesures, granularité</h2>
+  <ul>
+    <li>Les <strong>faits</strong> sont les cellules remplies du cube, aux intersections des valeurs des dimensions.</li>
+    <li>Ils représentent ce qu'on analyse : chiffre d'affaires, ventes, consommations…</li>
+    <li>Ils sont définis par la combinaison de leurs dimensions : ventes par mois, par catégorie et par lieu.</li>
+    <li>Un fait a une <strong>granularité</strong>, son degré de détail, dictée par le niveau de hiérarchie de chaque dimension (ventes par jour ou par mois).</li>
+  </ul>
+  <div class="box warn"><div class="box-title">Piège n° 1 <a class="tombe" href="../examens/2024-2025-ratt.html#vf">tombé en 2024-25</a></div>
+    <p>« Un fait stocke des données qualitatives ; une dimension contient les mesures quantitatives » : c'est <strong>l'inverse</strong>. Le fait contient les <strong>mesures numériques (quantitatives)</strong> ; les dimensions contiennent les <strong>descriptions (qualitatives)</strong> qui servent d'axes d'analyse.</p>
+  </div>
+  <figure class="memo" data-memo="faitdim"></figure>
+
+  <h2 id="objets">Les objets d'un schéma</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Objet</th><th>Contenu</th></tr>
+    <tr><td><strong>Table de faits</strong></td><td>Les faits numériques (les <strong>mesures</strong>) et les <strong>clés étrangères</strong> vers les tables de dimension. Table volumineuse (une ligne par vente…).</td></tr>
+    <tr><td><strong>Table de dimension</strong></td><td>Une ou plusieurs hiérarchies qui catégorisent les données. Table peu volumineuse.</td></tr>
+    <tr><td><strong>Identifiant unique</strong></td><td>La clé qui distingue les enregistrements de chaque table.</td></tr>
+    <tr><td><strong>Relations</strong></td><td>Les liens entre objets ; elles assurent l'intégrité des opérations.</td></tr>
+  </table></div>
+
+  <h2 id="schemas">Étoile, flocon, constellation <a class="tombe" href="../examens/2023-2024.html#ex1">tombé à chaque examen</a></h2>
+  <div class="table-wrap"><table>
+    <tr><th>Schéma</th><th>Définition (à savoir par cœur)</th></tr>
+    <tr><td><strong>En étoile</strong> (star schema)</td><td>Une table de faits au milieu, connectée à un ensemble de tables de dimensions.</td></tr>
+    <tr><td><strong>En flocons</strong> (snowflake schema)</td><td>Un raffinement du précédent où certaines tables de dimensions sont <strong>normalisées</strong>, donc décomposées.</td></tr>
+    <tr><td><strong>En constellation</strong> (galaxy schema)</td><td>Plusieurs tables de faits partagent quelques tables de dimensions.</td></tr>
+  </table></div>
+  <figure class="memo" data-memo="schemas"></figure>
+
+  <figure>
+    <svg viewBox="0 0 660 330" role="img" aria-labelledby="star-t">
+      <title id="star-t">Schéma en étoile des ventes : table de faits Ventes reliée à Produit, Client, Vendeur et Temps</title>
+      <rect class="svg-fact" x="250" y="100" width="160" height="130" rx="4"/>
+      <text class="svg-tr" x="330" y="122" text-anchor="middle">VENTES (faits)</text>
+      <text class="svg-t" x="264" y="146">#id_produit</text><text class="svg-t" x="264" y="164">#id_client</text>
+      <text class="svg-t" x="264" y="182">#id_vendeur</text><text class="svg-t" x="264" y="200">#id_date</text>
+      <text class="svg-t" x="264" y="220" font-weight="700">montant_CA, quantité</text>
+
+      <rect class="svg-fill" x="20" y="20" width="160" height="110" rx="4"/>
+      <text class="svg-tb" x="100" y="42" text-anchor="middle">PRODUIT</text>
+      <text class="svg-t" x="34" y="64" text-decoration="underline">id_produit</text><text class="svg-t" x="34" y="82">libellé</text><text class="svg-t" x="34" y="100">prix_unitaire</text><text class="svg-t" x="34" y="118">famille</text>
+
+      <rect class="svg-fill" x="480" y="20" width="160" height="110" rx="4"/>
+      <text class="svg-tb" x="560" y="42" text-anchor="middle">CLIENT</text>
+      <text class="svg-t" x="494" y="64" text-decoration="underline">id_client</text><text class="svg-t" x="494" y="82">nom</text><text class="svg-t" x="494" y="100">ville</text><text class="svg-t" x="494" y="118">pays</text>
+
+      <rect class="svg-fill" x="20" y="200" width="160" height="110" rx="4"/>
+      <text class="svg-tb" x="100" y="222" text-anchor="middle">VENDEUR</text>
+      <text class="svg-t" x="34" y="244" text-decoration="underline">id_vendeur</text><text class="svg-t" x="34" y="262">nom</text><text class="svg-t" x="34" y="280">service</text>
+
+      <rect class="svg-fill" x="480" y="200" width="160" height="110" rx="4"/>
+      <text class="svg-tb" x="560" y="222" text-anchor="middle">TEMPS</text>
+      <text class="svg-t" x="494" y="244" text-decoration="underline">id_date</text><text class="svg-t" x="494" y="262">jour</text><text class="svg-t" x="494" y="280">mois, trimestre</text><text class="svg-t" x="494" y="298">année</text>
+
+      <line class="svg-line" x1="180" y1="90" x2="250" y2="140"/><line class="svg-line" x1="480" y1="90" x2="410" y2="140"/>
+      <line class="svg-line" x1="180" y1="250" x2="250" y2="200"/><line class="svg-line" x1="480" y1="250" x2="410" y2="200"/>
+    </svg>
+    <figcaption>Étoile : la table de faits au centre ne contient que des clés étrangères (#) et des mesures. Les dimensions ont une clé primaire (soulignée) et des attributs descriptifs. Les hiérarchies (famille, ville → pays, mois → année) restent dans la même table.</figcaption>
+  </figure>
+
+  <figure>
+    <svg viewBox="0 0 660 200" role="img" aria-labelledby="snow-t">
+      <title id="snow-t">Flocon : la dimension Produit est décomposée en Produit et Famille</title>
+      <rect class="svg-fact" x="440" y="40" width="200" height="120" rx="4"/>
+      <text class="svg-tr" x="540" y="62" text-anchor="middle">VENTES</text>
+      <text class="svg-t" x="454" y="86">#id_produit, #id_client</text><text class="svg-t" x="454" y="104">#id_vendeur, #id_date</text><text class="svg-t" x="454" y="130" font-weight="700">montant_CA, quantité</text>
+      <rect class="svg-fill" x="230" y="40" width="160" height="120" rx="4"/>
+      <text class="svg-tb" x="310" y="62" text-anchor="middle">PRODUIT</text>
+      <text class="svg-t" x="244" y="86" text-decoration="underline">id_produit</text><text class="svg-t" x="244" y="104">libellé</text><text class="svg-t" x="244" y="122">prix_unitaire</text><text class="svg-t" x="244" y="140">#id_famille</text>
+      <rect class="svg-fill" x="20" y="60" width="160" height="80" rx="4"/>
+      <text class="svg-tb" x="100" y="82" text-anchor="middle">FAMILLE</text>
+      <text class="svg-t" x="34" y="106" text-decoration="underline">id_famille</text><text class="svg-t" x="34" y="124">libellé_famille</text>
+      <line class="svg-line" x1="390" y1="100" x2="440" y2="100"/><line class="svg-line" x1="180" y1="100" x2="230" y2="100"/>
+    </svg>
+    <figcaption>Flocon : on normalise une dimension en sortant un niveau de sa hiérarchie dans sa propre table. La dimension Produit garde une clé étrangère vers Famille. Même chose possible pour Client → Ville et Vendeur → Service.</figcaption>
+  </figure>
+
+  <div class="cols">
+    <div class="box"><div class="box-title">Étoile : avantages et limites</div>
+      <ul><li>Simple à comprendre, peu de jointures, requêtes rapides.</li><li>Redondance dans les dimensions (la famille répétée pour chaque produit).</li></ul></div>
+    <div class="box"><div class="box-title">Flocon : avantages et limites</div>
+      <ul><li>Moins de redondance, hiérarchies explicites, maintenance plus facile.</li><li>Plus de jointures, donc requêtes plus lentes et plus complexes.</li></ul></div>
+  </div>
+  <p>Pour choisir le schéma : définir les objets, définir les relations entre les objets, puis choisir un modèle de conception, avec un outil comme Oracle Designer ou Oracle Warehouse Builder.</p>
+  <p>Méthode pas à pas pour l'examen : <a href="../methodes.html#etoile">Méthodes, schéma en étoile et flocon</a>.</p>
+
+  <h2 id="implantation">Implantation physique (Oracle)</h2>
+  <ul>
+    <li><strong>Mise en œuvre</strong> : des <strong>vues matérialisées</strong> définies sur les bases sources, découplées des sources. Elles isolent le DW des systèmes transactionnels (pas de surcharge) et forment une base stable pour l'analyse.</li>
+    <li><strong>Interrogation</strong> : les données sont structurées en modèles multidimensionnels (cubes OLAP), exploités par des outils décisionnels.</li>
+  </ul>
+  <p><strong>Phase 1</strong> : migrer les entités vers des tables, les relations vers des clés étrangères ou de nouvelles tables, les attributs vers des colonnes, les identifiants uniques vers des clés primaires.</p>
+  <p><strong>Phase 2</strong> : créer les tablespaces, les tables et tables partitionnées, les vues et les contraintes d'intégrité ; pour les performances, les index (et index partitionnés) et les vues matérialisées.</p>
+
+  <h2 id="maintenance">Maintenance du DW</h2>
+  <p>Problème : quand les sources changent (insertions, suppressions, mises à jour), les vues matérialisées deviennent obsolètes. Deux approches :</p>
+  <ul>
+    <li><strong>Recalcul complet</strong> (Full Refresh) : on reconstruit toute la vue. Simple mais coûteux.</li>
+    <li><strong>Mise à jour incrémentale</strong> (Incremental Refresh) : on applique seulement les changements. Plus rapide.</li>
+  </ul>
+  <h3>Stratégies</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Stratégie</th><th>Principe</th><th>Intérêt</th><th>Limite</th></tr>
+    <tr><td>Périodique</td><td>Mise à jour planifiée (chaque nuit, chaque semaine)</td><td>Simple, charge contrôlée</td><td>Données pas toujours à jour entre deux cycles</td></tr>
+    <tr><td>Immédiate (synchrone)</td><td>Déclenchée dès qu'un changement est détecté</td><td>Données très fraîches, temps réel</td><td>Coût élevé, impact sur les performances</td></tr>
+    <tr><td>Différée (asynchrone)</td><td>Déclenchée selon des règles (seuil de changements, période creuse)</td><td>Compromis fraîcheur/performance</td><td>Plus complexe à mettre en œuvre</td></tr>
+  </table></div>
+  <h3>Types de maintenance</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Type</th><th>Objectif</th><th>Exemple</th></tr>
+    <tr><td>Données</td><td>Actualiser et nettoyer (ETL, doublons, SCD, historisation)</td><td>Rechargement nocturne des ventes de la veille</td></tr>
+    <tr><td>Structurelle</td><td>Adapter le schéma (ajout de faits ou dimensions, index, partitions)</td><td>Nouvelle dimension « Canal de vente »</td></tr>
+    <tr><td>Redéfinition des vues</td><td>Modifier la présentation (granularité, agrégats)</td><td>Passer de « ventes par région » à « par produit et région »</td></tr>
+    <tr><td>Reconfiguration</td><td>Adapter l'infrastructure (migration, partitionnement, ressources)</td><td>Passage vers Snowflake ou BigQuery</td></tr>
+    <tr><td>Évolution</td><td>Étendre les capacités (nouvelles sources, Data Lake, IA)</td><td>Ajout des données d'un CRM cloud</td></tr>
+  </table></div>
+  <p>SCD, <em>Slowly Changing Dimensions</em> : dimensions dont les attributs changent lentement (un client qui déménage) ; on gère l'historique de ces changements.</p>
+
+  <div class="page-nav"><a href="dw-intro.html">Entrepôt de données</a><a href="etl.html">Alimentation (ETL)</a></div>
+</main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/memo.js"></script>
+</body>
+</html>

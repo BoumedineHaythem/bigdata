@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrepôt de données — Révision Big Data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="dw-intro" data-track>
+<main>
+  <h1>Entrepôt de données (Data Warehouse)</h1>
+  <p class="lead">Pourquoi séparer le transactionnel du décisionnel, la définition d'Inmon, l'architecture et le datamart. Peu de points directs, mais c'est la base de la modélisation et d'OLAP, et le Vrai/Faux pioche dedans.</p>
+
+  <h2 id="oltp">Applications OLTP</h2>
+  <p>La plupart des applications de bases de données reposent sur <strong>trois couches</strong> :</p>
+  <ol>
+    <li>La couche externe, l'<strong>interface graphique</strong> (GUI), présente les données aux utilisateurs.</li>
+    <li>La couche <strong>application</strong> contient le programme ; elle ne stocke pas les données.</li>
+    <li>La couche interne, la couche <strong>base de données</strong>, gère le stockage.</li>
+  </ol>
+  <p>Les applications interrogent les données (<code>SELECT</code>) et les mettent à jour (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>) par des <strong>transactions</strong> qui respectent ACID (voir <a href="bigdata-intro.html#acid">ACID</a>). Ce type d'application s'appelle <strong>OLTP</strong>, <em>On-Line Transaction Processing</em>.</p>
+
+  <h2 id="sad">Le besoin décisionnel</h2>
+  <p>Avec des données volumineuses, les entreprises veulent <strong>analyser et prendre des décisions</strong> : c'est le rôle des systèmes d'information décisionnels, ou <strong>Systèmes d'Aide à la Décision (SAD)</strong>, en anglais <em>Decision Support System (DSS)</em>. Ils produisent rapports, états, tableaux de bord, graphiques, synthèses, groupements et agrégats.</p>
+  <p>Pourquoi un DW : un environnement difficile et complexe, une concurrence de plus en plus agressive, et l'importance de décider vite.</p>
+
+  <h2 id="separer">Pourquoi séparer OLTP et décisionnel</h2>
+  <p>Si le SAD et les applications OLTP partagent les mêmes bases :</p>
+  <ul>
+    <li>le SAD ne voit que les données <strong>actuelles</strong> : les analyses historiques sont souvent impossibles, car les mises à jour écrasent l'historique ;</li>
+    <li>les requêtes analytiques lisent un très grand nombre de tuples, et le mode multi-utilisateur impose des <strong>verrous</strong> (locking) : problèmes de <strong>performances</strong>.</li>
+  </ul>
+  <p><strong>Solution : séparer la base orientée transaction de la base orientée aide à la décision</strong>, d'où le Data Warehouse, ou entrepôt de données. Il est physiquement séparé des bases opérationnelles.</p>
+  <div class="table-wrap"><table>
+    <tr><th></th><th>OLTP (bases de production)</th><th>OLAP (entrepôt)</th></tr>
+    <tr><td>But</td><td>Gérer l'activité au quotidien</td><td>Analyser, aider à la décision</td></tr>
+    <tr><td>Opérations</td><td>Lecture et mises à jour (transactions)</td><td>Lecture seule, requêtes d'analyse</td></tr>
+    <tr><td>Données</td><td>Actuelles, détaillées</td><td>Historisées, intégrées, agrégées</td></tr>
+    <tr><td>Utilisateurs</td><td>Nombreux employés</td><td>Décideurs, analystes</td></tr>
+    <tr><td>Orientation</td><td>Transaction</td><td>Sujet</td></tr>
+  </table></div>
+  <figure class="memo" data-memo="oltp"></figure>
+
+  <h2 id="inmon">Définition de Bill Inmon (1996)</h2>
+  <div class="box"><p style="font-size:1.1rem">« Collection de données <strong>orientées sujet</strong>, <strong>intégrées</strong>, <strong>non volatiles</strong> et <strong>historisées</strong>, organisées pour le support du processus d'aide à la décision. »</p></div>
+  <div class="table-wrap"><table>
+    <tr><th>Caractéristique</th><th>Sens</th></tr>
+    <tr><td><strong>Orientée sujet</strong></td><td>Les données sont organisées par thème (ex. les ventes), rapatriées des différentes bases OLTP et regroupées.</td></tr>
+    <tr><td><strong>Intégrée</strong></td><td>Les données viennent de sources hétérogènes aux formats différents ; elles sont intégrées (nettoyées, homogénéisées) avant usage.</td></tr>
+    <tr><td><strong>Non volatile</strong></td><td>Les données ne disparaissent pas et ne changent pas au fil des traitements : lecture seule, pas de modification.</td></tr>
+    <tr><td><strong>Historisée</strong></td><td>Les données sont horodatées : on voit l'évolution d'une valeur dans le temps.</td></tr>
+  </table></div>
+  <figure class="memo" data-memo="inmon"></figure>
+  <p>C'est une base où les informations des systèmes de production sont déposées <strong>après nettoyage et homogénéisation</strong>. Inconvénient : par sa taille, le DW est rarement utilisé directement par les décideurs, il contient plus que nécessaire pour un groupe donné (d'où les datamarts).</p>
+  <p>Le DW intègre des données de sources multiples et hétérogènes pour répondre aux requêtes du SAD. Ce type d'application s'appelle <strong>OLAP</strong>, <em>On-Line Analytical Processing</em> : il transforme les données en informations stratégiques.</p>
+  <div class="box warn"><div class="box-title">Pièges du Vrai/Faux 2024-25</div>
+    <ul>
+      <li>« Un entrepôt de données analyse des données brutes provenant d'une seule source, sans transformation ni intégration » : <strong>Faux</strong>. Sources multiples, données intégrées.</li>
+      <li>« OLAP est une technologie pour concevoir un entrepôt en étoile, flocon ou constellation » : <strong>Faux</strong>. OLAP sert à analyser ; étoile, flocon et constellation sont des schémas de modélisation.</li>
+      <li>Dans un entrepôt, les données ne sont pas orientées transaction, et l'analyse est décisionnelle (QCM 2025-26).</li>
+    </ul>
+  </div>
+
+  <h2 id="architecture">Architecture d'un DW</h2>
+  <figure>
+    <svg viewBox="0 0 660 230" role="img" aria-labelledby="arch-t">
+      <title id="arch-t">Architecture : sources, ETL, entrepôt et datamarts, serveur OLAP, outils front-end</title>
+      <g>
+        <rect class="svg-fill" x="10" y="20" width="120" height="44" rx="4"/><text class="svg-t" x="70" y="46" text-anchor="middle">MVS (DB2…)</text>
+        <rect class="svg-fill" x="10" y="80" width="120" height="44" rx="4"/><text class="svg-t" x="70" y="106" text-anchor="middle">UNIX (Oracle…)</text>
+        <rect class="svg-fill" x="10" y="140" width="120" height="44" rx="4"/><text class="svg-t" x="70" y="166" text-anchor="middle">Windows (Excel…)</text>
+        <text class="svg-t" x="70" y="210" text-anchor="middle">Applications en production</text>
+      </g>
+      <rect class="svg-fact" x="160" y="60" width="90" height="84" rx="4"/>
+      <text class="svg-tr" x="205" y="92" text-anchor="middle">ETL</text>
+      <text class="svg-t" x="205" y="110" text-anchor="middle">Extract</text>
+      <text class="svg-t" x="205" y="124" text-anchor="middle">Transform, Load</text>
+      <line class="svg-line" x1="130" y1="42" x2="160" y2="90"/><line class="svg-line" x1="130" y1="102" x2="160" y2="102"/><line class="svg-line" x1="130" y1="162" x2="160" y2="114"/>
+      <rect class="svg-fill" x="280" y="40" width="120" height="60" rx="4"/><text class="svg-tb" x="340" y="66" text-anchor="middle">Data</text><text class="svg-tb" x="340" y="84" text-anchor="middle">Warehouse</text>
+      <rect class="svg-fill" x="280" y="120" width="120" height="44" rx="4"/><text class="svg-t" x="340" y="146" text-anchor="middle">Data Marts</text>
+      <rect class="svg-fill" x="280" y="180" width="120" height="36" rx="4"/><text class="svg-t" x="340" y="203" text-anchor="middle">Méta-données</text>
+      <line class="svg-line" x1="250" y1="102" x2="280" y2="72"/><line class="svg-line" x1="340" y1="100" x2="340" y2="120"/>
+      <rect class="svg-fill" x="430" y="70" width="90" height="60" rx="4"/><text class="svg-tb" x="475" y="96" text-anchor="middle">Serveur</text><text class="svg-tb" x="475" y="114" text-anchor="middle">OLAP</text>
+      <line class="svg-line" x1="400" y1="80" x2="430" y2="95"/><line class="svg-line" x1="400" y1="140" x2="430" y2="110"/>
+      <rect class="svg-fill" x="550" y="20" width="100" height="44" rx="4"/><text class="svg-t" x="600" y="46" text-anchor="middle">Requêtes</text>
+      <rect class="svg-fill" x="550" y="80" width="100" height="44" rx="4"/><text class="svg-t" x="600" y="106" text-anchor="middle">Rapports</text>
+      <rect class="svg-fill" x="550" y="140" width="100" height="44" rx="4"/><text class="svg-t" x="600" y="166" text-anchor="middle">Data mining</text>
+      <line class="svg-line" x1="520" y1="90" x2="550" y2="42"/><line class="svg-line" x1="520" y1="100" x2="550" y2="102"/><line class="svg-line" x1="520" y1="110" x2="550" y2="162"/>
+      <text class="svg-t" x="600" y="210" text-anchor="middle">Outils front-end</text>
+    </svg>
+    <figcaption>Les sources de production sont extraites, transformées et chargées (ETL) dans l'entrepôt, d'où sortent les datamarts. Le serveur OLAP sert les outils de requête, de rapport et de data mining. Le dictionnaire de méta-données décrit l'ensemble.</figcaption>
+  </figure>
+
+  <h2 id="datamart">Datamart</h2>
+  <ul>
+    <li>Traduit par <strong>magasin</strong> ou <strong>comptoir de données</strong>.</li>
+    <li><strong>Sous-ensemble d'un entrepôt de données</strong>.</li>
+    <li>Défini pour un <strong>département précis</strong> de l'entreprise, pour répondre aux besoins d'un secteur ou d'une fonction (ventes, RH…).</li>
+    <li>Point de vue spécifique, selon des critères métiers.</li>
+  </ul>
+
+  <div class="page-nav"><a href="hadoop.html">Hadoop, HDFS, MapReduce</a><a href="modelisation.html">Modélisation</a></div>
+</main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/memo.js"></script>
+</body>
+</html>

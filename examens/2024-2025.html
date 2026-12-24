@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen 2024-2025 — Révision Big Data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="ex-2024n">
+<main>
+  <h1>Examen 2024-2025 (session normale)</h1>
+  <p class="lead">M2 WIC, durée 1 h 30, barème affiché : 15 points. Un Vrai/Faux de 20 affirmations, un schéma en étoile des achats, et du SQL analytique avec ROLLUP. Les 20 affirmations du Vrai/Faux sont les mêmes qu'au <a href="2024-2025-ratt.html#vf">rattrapage</a>, dans un autre ordre.</p>
+  <p><span class="official">Corrigé officiel</span> : réponse du corrigé type de l'enseignant. <span class="proposed">Corrigé proposé</span> : le corrigé ne donnait pas le détail, la réponse est rédigée d'après le cours.</p>
+  <div class="toolbar" data-corr-tools></div>
+
+  <h2 id="vf">Exercice 1 : Vrai ou Faux <span class="pts">5 pts</span></h2>
+  <p>Répondez par V ou F. Le sujet annonce « un demi point par bonne réponse », ce qui ferait 10 points pour 20 affirmations : avec 5 points au total, comptez 0,25 point par affirmation.</p>
+  <div id="vf-list"></div>
+
+  <details class="corr"><summary>Voir la grille officielle complète</summary><div class="body">
+    <div class="table-wrap"><table>
+      <tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr>
+      <tr><td>F</td><td>F</td><td>F</td><td>V</td><td class="hl">F</td><td>V</td><td>F</td><td>F</td><td>F</td><td>F</td></tr>
+      <tr><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th></tr>
+      <tr><td>V</td><td>V</td><td>F</td><td>V</td><td>F</td><td>F</td><td>F</td><td>F</td><td>V</td><td>F</td></tr>
+    </table></div>
+    <div class="box tip"><div class="box-title">Ce que cette grille règle pour le rattrapage</div>
+      <p>Dans cette grille, « le fait stocke des données qualitatives… » (9), « la consistance… persistants » (16) et « le modèle relationnel est issu d'une combinaison… » (17) sont <strong>Faux</strong>. Ce sont les affirmations 11, 12 et 14 du rattrapage, que la grille du rattrapage donnait Vraies. Les deux grilles se contredisent ; celle-ci est d'accord avec le cours. Répondez Faux.</p>
+    </div>
+    <div class="box warn"><div class="box-title">Une réponse de cette grille contredit le cours</div>
+      <p>L'affirmation 5 (« Hadoop est un framework logiciel open source… ») est donnée <strong>Faux</strong> ici, alors que c'est la définition du cours, et que la grille du rattrapage la donne Vraie (affirmation 7). Selon le cours : Vrai.</p>
+    </div>
+  </div></details>
+
+  <h2 id="ex2">Exercice 2 : entrepôt des achats <span class="pts">6 pts</span></h2>
+  <p>On veut modéliser l'entrepôt de données (ED) des achats d'une entreprise auprès de ses fournisseurs. Cette entreprise achète des produits regroupés par catégories. Un achat correspond à un produit ; la réception des produits est effectuée par l'un des employés de l'entreprise. Les dates des réceptions des produits doivent être enregistrées. L'ED doit pouvoir fournir le montant total des achats d'un produit, par date, fournisseur et employé.</p>
+
+  <div class="q"><p class="q-text">1. Quelle est la table des faits et les mesures à analyser ? (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Table des faits : <strong>ACHATS</strong>. Mesure : <strong>montant total des achats</strong>. 2 × 0,5 point.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Quelles sont les dimensions à modéliser dans cet entrepôt de données ? (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>Produit, Fournisseur, Employé, Date</strong>. 4 × 0,25 point. Ce sont les « par » de l'énoncé, plus le produit.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Quel est le type du schéma conceptuel pouvant être utilisé pour modéliser cet entrepôt de données ? Tracez ce schéma. (2 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>Schéma en étoile</strong> (0,5 pt). Clés primaires 0,5 pt, clés étrangères 0,5 pt, mesure 0,5 pt.</p>
+      <pre><code>FOURNISSEUR (<u>IDF</u>, nom, prenom)
+PRODUIT     (<u>IDP</u>, Libellé)
+EMPLOYE     (<u>IDE</u>, nom, prenom)
+DATE        (<u>date</u>, mois, année)
+ACHATS      (#IDP, #IDE, #IDF, #date, Montant_total_des_achats)</code></pre>
+      <p>Le corrigé dessine la table ACHATS avec IDP, IDE, IDF et la mesure : ajoutez la clé de la date, sinon le lien vers DATE manque. Vous pouvez mettre la catégorie dans PRODUIT (étoile) ou en table à part (flocon).</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">4. Donnez une représentation schématique (graphique) du cube associé à cet entrepôt de données, puis donnez un exemple de remplissage de ce cube et faites une rotation sur l'axe Produit. (2 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>L'entrepôt a <strong>4 dimensions</strong> (Produit, Fournisseur, Employé, Date). Sa représentation graphique demanderait quatre axes, ce qui est impossible à dessiner. Par conséquent, on ne peut pas remplir le cube. C'est la réponse attendue pour les 2 points.</p>
+      <div class="box"><div class="box-title">La question piège</div>
+        <p>Comptez toujours les dimensions avant de dessiner un cube : au-delà de 3, c'est un hypercube. Écrivez la justification (« 4 dimensions donc 4 axes »). Pour aller plus loin, une phrase suffit : on peut fixer une dimension (une tranche, par exemple un seul employé) pour revenir à un cube à 3 axes.</p>
+      </div>
+    </div></details></div>
+
+  <h2 id="ex3">Exercice 3 : SQL analytique <span class="pts">4 pts</span></h2>
+  <p>Les réponses aux deux questions de cet exercice sont sur le support de cours.</p>
+
+  <div class="q"><p class="q-text">1. La requête suivante donne des sous-totaux avec un GROUP BY ROLLUP. Donnez sa requête équivalente sans ROLLUP. (2 pts)</p>
+    <pre><code>SELECT Time, Region, Department, SUM(Profit) AS Profit
+FROM sales
+GROUP BY ROLLUP(Time, Region, Department);</code></pre>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>ROLLUP sur 3 colonnes donne 4 niveaux de regroupement : (Time, Region, Department), (Time, Region), (Time), et le total général. On les réunit avec UNION ALL.</p>
+      <pre><code>SELECT Time, Region, Department, SUM(Profit) FROM Sales
+GROUP BY Time, Region, Department
+UNION ALL
+SELECT Time, Region, '', SUM(Profit) FROM Sales
+GROUP BY Time, Region
+UNION ALL
+SELECT Time, '', '', SUM(Profit) FROM Sales
+GROUP BY Time
+UNION ALL
+SELECT '', '', '', SUM(Profit) FROM Sales;</code></pre>
+      <p>Règle : ROLLUP sur n colonnes donne n + 1 requêtes, en retirant les colonnes une à une par la droite. Voir <a href="../cours/olap.html#sql">ROLLUP dans le cours</a>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Donnez le résultat de la requête suivante. (2 pts)</p>
+    <div class="cols">
+      <pre><code>products (product_ID, wholesale_price)
+(1, 1.00),
+(2, 2.00);
+
+sales (product_id, retail_price, quantity, city, state)
+(1, 2.00,  1, 'SF',      'CA'),
+(1, 2.00,  2, 'SJ',      'CA'),
+(2, 5.00,  4, 'SF',      'CA'),
+(2, 5.00,  8, 'SJ',      'CA'),
+(2, 5.00, 16, 'Miami',   'FL'),
+(2, 5.00, 32, 'Orlando', 'FL'),
+(2, 5.00, 64, 'SJ',      'PR');</code></pre>
+      <pre><code>SELECT state, city,
+  SUM((s.retail_price - p.wholesale_price) * s.quantity) AS profit
+FROM products AS p, sales AS s
+WHERE s.product_ID = p.product_ID
+GROUP BY ROLLUP (state, city)
+ORDER BY state, city NULLS LAST;</code></pre>
+    </div>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <div class="table-wrap"><table>
+        <tr><th>STATE</th><th>CITY</th><th class="num">PROFIT</th></tr>
+        <tr><td>CA</td><td>SF</td><td class="num">13</td></tr>
+        <tr><td>CA</td><td>SJ</td><td class="num">26</td></tr>
+        <tr class="total"><td>CA</td><td>NULL</td><td class="num">39</td></tr>
+        <tr><td>FL</td><td>Miami</td><td class="num">48</td></tr>
+        <tr><td>FL</td><td>Orlando</td><td class="num">96</td></tr>
+        <tr class="total"><td>FL</td><td>NULL</td><td class="num">144</td></tr>
+        <tr><td>PR</td><td>SJ</td><td class="num">192</td></tr>
+        <tr class="total"><td>PR</td><td>NULL</td><td class="num">192</td></tr>
+        <tr class="total"><td>NULL</td><td>NULL</td><td class="num">375</td></tr>
+      </table></div>
+      <p>Le calcul : la marge par unité vaut 2 − 1 = 1 pour le produit 1 et 5 − 2 = 3 pour le produit 2. CA/SF = 1 × 1 + 3 × 4 = 13 ; CA/SJ = 1 × 2 + 3 × 8 = 26 ; Miami = 3 × 16 = 48 ; Orlando = 3 × 32 = 96 ; PR/SJ = 3 × 64 = 192. Les lignes NULL sont les sous-totaux par état, puis le total général.</p>
+      <p>Attention : SJ existe en CA et en PR. ROLLUP (state, city) les garde séparées, car on regroupe d'abord par état.</p>
+    </div></details></div>
+
+  <div class="page-nav"><a href="2023-2024.html">Examen 2023-2024</a><a href="2024-2025-ratt.html">Rattrapage 2024-2025</a></div>
+</main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  // [affirmation, réponse officielle, explication]. « * » = la grille contredit le cours.
+  var V = [
+    ["Une transaction est un ensemble d'opérations de type CRUD dans une base de données NoSQL pour assurer la cohérence des données.", "F", "Les transactions qui garantissent la cohérence (ACID) sont celles des bases relationnelles ; CRUD désigne les opérations de base (Create, Read, Update, Delete)."],
+    ["Le NameNode est un modèle d'analyse du Big Data qui traite des ensembles de données à l'aide d'un algorithme parallèle sur des clusters de DataNodes stockant ces données.", "F", "Cette phrase décrit MapReduce."],
+    ["MapReduce est un serveur très hautement disponible qui gère l'espace de noms du système de fichiers et contrôle l'accès aux fichiers par les clients.", "F", "Cette phrase décrit le NameNode. Les affirmations 2 et 3 échangent les deux définitions."],
+    ["HDFS est un système de gestion de fichiers distribué.", "V", ""],
+    ["Hadoop est un framework logiciel open source conçu pour stocker et traiter de grandes quantités de données dans un environnement informatique distribué.", "F*", "Grille officielle : F. C'est pourtant la définition de Hadoop dans le cours, et la grille du rattrapage la donne Vraie. Selon le cours : Vrai."],
+    ["Hadoop Distributed File System (HDFS) est un système de fichiers qui gère de grands ensembles de données pouvant s'exécuter sur du matériel standard.", "V", ""],
+    ["OLAP est une technologie logicielle utilisée pour concevoir un entrepôt de données sous forme d'étoile, flocon de neige ou constellation.", "F", "OLAP sert à analyser les données ; étoile, flocon et constellation sont des schémas de modélisation."],
+    ["Un entrepôt de données est un système utilisé pour analyser et créer des rapports sur des données transactionnelles brutes provenant d'une seule source, sans nécessiter de transformation ni d'intégration préalable.", "F", "Sources multiples, données intégrées et transformées (ETL)."],
+    ["Dans un entrepôt de données, un fait est une table qui stocke des données qualitatives sur un sujet d'analyse. Une dimension contient les mesures quantitatives permettant d'évaluer le fait.", "F", "C'est l'inverse : le fait contient les mesures (quantitatives), la dimension les descriptions (qualitatives)."],
+    ["Dans un contexte Big Data, la véracité concerne uniquement la vitesse à laquelle les données sont collectées et traitées, en supposant que toutes les informations obtenues sont automatiquement fiables et exactes.", "F", "La vitesse, c'est la vélocité. La véracité, c'est la fiabilité."],
+    ["Le Big Data désigne des données volumineuses, variées et rapides à générer, nécessitant des outils spécifiques pour être exploitées.", "V", ""],
+    ["Dans un contexte Big Data, la valeur représente l'utilité potentielle ou le bénéfice concret que l'on peut tirer des données lorsqu'elles sont analysées et exploitées de manière pertinente.", "V", ""],
+    ["Le modèle de données réseau est un modèle de gestion de base de données dans lequel les données sont organisées sous forme de graphes, particulièrement adapté aux données hautement connectées (réseaux sociaux, recommandations, détection de fraudes).", "F", "La phrase décrit les bases orientées graphes (NoSQL). Le rattrapage acceptait V et F."],
+    ["Dans le modèle relationnel, les données sont organisées sous forme de relations, qui contiennent des ensembles de tuples où chaque tuple représente un enregistrement avec des valeurs spécifiques.", "V", ""],
+    ["Dans le modèle relationnel, l'atomicité d'une transaction garantit que, lorsque la transaction est terminée, la base de données passe d'un état valide à un autre état valide.", "F", "Cela décrit la cohérence. L'atomicité, c'est « tout ou rien »."],
+    ["Dans le modèle relationnel, la consistance veut dire qu'une fois la transaction enregistrée dans la base (commit), ces changements sont persistants.", "F", "Cela décrit la durabilité."],
+    ["Le modèle relationnel est issu d'une combinaison du modèle hiérarchique et du modèle réseau.", "F", "Le modèle relationnel (Codd, 1970) est un modèle à part, fondé sur la théorie des ensembles."],
+    ["Dans un contexte base de données relationnelle, il suffit de satisfaire trois propriétés sur quatre (ACID) pour obtenir une base de données relationnelle cohérente.", "F", "Les quatre propriétés ACID sont nécessaires."],
+    ["Dans un contexte Big Data, le théorème CAP stipule qu'un système de gestion de base de données ne peut satisfaire que deux de ces trois propriétés.", "V", "Cohérence, disponibilité, tolérance au partitionnement : deux sur trois."],
+    ["Le Big Data se réfère uniquement à des données extrêmement volumineuses qui ne peuvent pas être stockées sur un simple disque dur, sans prendre en compte leur qualité ou leur pertinence pour l'analyse.", "F", "Le mot « uniquement » est le piège : le Big Data, ce sont aussi la variété, la vélocité, la véracité, la valeur."]
+  ];
+  document.getElementById("vf-list").innerHTML = V.map(function (v, i) {
+    var star = v[1].indexOf("*") !== -1;
+    var ans = v[1].replace("*", "");
+    return '<div class="q"><p class="q-text">' + (i + 1) + ". " + v[0] + '</p><details class="corr"><summary>Voir la réponse</summary><div class="body">' +
+      '<span class="official">Corrigé officiel : ' + ans + "</span>" + (v[2] ? "<p>" + (star ? '<span class="note-red">À vérifier.</span> ' : "") + v[2] + "</p>" : "") + "</div></details></div>";
+  }).join("");
+})();
+</script>
+</body>
+</html>

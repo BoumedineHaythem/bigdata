@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hadoop, HDFS, MapReduce — Révision Big Data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="hadoop" data-track>
+<main>
+  <h1>Hadoop, HDFS, MapReduce</h1>
+  <p class="lead">L'exercice HDFS tombe à chaque examen (5 points en 2023-24 et en 2025-26), et MapReduce WordCount a valu 4 points en 2023-24. C'est la partie la plus rentable à travailler.</p>
+
+  <h2 id="histoire">Histoire de Hadoop</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Année</th><th>Événement</th></tr>
+    <tr><td>2003</td><td>Google décrit GFS, son système de fichiers distribué.</td></tr>
+    <tr><td>2004</td><td>Google publie MapReduce, son modèle de calcul parallèle.</td></tr>
+    <tr><td>2006</td><td>Doug Cutting (Yahoo, projet Nutch) crée Hadoop, une version libre de ces idées.</td></tr>
+    <tr><td>2008</td><td>Hadoop devient un projet Apache de premier niveau.</td></tr>
+    <tr><td>2013</td><td>Hadoop 2 : arrivée de <strong>YARN</strong>, qui sépare la gestion des ressources du traitement.</td></tr>
+    <tr><td>2017</td><td>Hadoop 3 : codes à effacement (erasure coding), pour stocker avec moins de réplication.</td></tr>
+  </table></div>
+  <p>Hadoop n'est pas une application, c'est une <strong>plate-forme</strong> : un framework open source pour stocker et traiter de grandes quantités de données dans un environnement distribué, sur du matériel standard. <span class="note-red">Vrai/Faux 2024-25, questions 7 et 9 : Vrai.</span></p>
+
+  <h2 id="ecosysteme">L'écosystème en 5 fonctions</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Fonction</th><th>Question</th><th>Outils</th></tr>
+    <tr><td>Stockage</td><td>Où ranger les données ?</td><td>HDFS, HBase</td></tr>
+    <tr><td>Ressources</td><td>Qui répartit le CPU et la mémoire ?</td><td>YARN</td></tr>
+    <tr><td>Traitement</td><td>Comment calculer ?</td><td>MapReduce, Spark, Hive, Pig</td></tr>
+    <tr><td>Ingestion</td><td>Comment faire entrer les données ?</td><td>Sqoop, Flume</td></tr>
+    <tr><td>Coordination</td><td>Comment tout coordonner ?</td><td>ZooKeeper, Oozie, Ambari</td></tr>
+  </table></div>
+  <figure class="memo" data-memo="ecosysteme"></figure>
+  <p>Autres outils : Mahout (apprentissage automatique, remplacé par Spark MLlib), Drill (SQL sur plusieurs sources ; voisins Impala, Trino), Solr (recherche plein texte distribuée), Lucene (bibliothèque Java d'indexation, base de Solr et d'Elasticsearch).</p>
+
+  <h3>Les composants un par un</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Outil</th><th>Rôle</th><th>Principe</th></tr>
+    <tr><td><strong>HDFS</strong></td><td>Stocker de très gros fichiers sur de nombreuses machines, avec tolérance aux pannes</td><td>Blocs de 128 Mo répliqués 3 fois sur les DataNodes ; le NameNode connaît l'emplacement de chaque bloc</td></tr>
+    <tr><td><strong>HBase</strong></td><td>Base NoSQL orientée colonnes, accès rapide ligne par ligne sur de très grandes tables</td><td>Inspirée de Bigtable (Google), stocke ses données sur HDFS ; chaque ligne a une clé de ligne</td></tr>
+    <tr><td><strong>YARN</strong></td><td>Répartir les ressources (CPU, mémoire) entre applications et planifier leur exécution</td><td>Un ResourceManager central, un NodeManager par nœud qui lance des conteneurs (Hadoop 2)</td></tr>
+    <tr><td><strong>MapReduce</strong></td><td>Traitement parallèle de gros volumes, en batch</td><td>Map → paires clé-valeur ; shuffle regroupe par clé ; Reduce agrège</td></tr>
+    <tr><td><strong>Spark</strong></td><td>Traiter plus vite que MapReduce grâce à la mémoire</td><td>Un moteur pour batch, SQL, streaming, ML (MLlib), graphes ; jusqu'à 100× plus rapide</td></tr>
+    <tr><td><strong>Hive</strong></td><td>Interroger de gros volumes avec HiveQL, proche de SQL</td><td>HiveQL traduit en jobs MapReduce, Tez ou Spark ; tables décrites dans un metastore, données dans HDFS</td></tr>
+    <tr><td><strong>Sqoop</strong></td><td>Transférer des données entre bases relationnelles (MySQL, Oracle) et Hadoop, dans les deux sens</td><td>Ex. importer une table clients vers HDFS ou Hive</td></tr>
+    <tr><td><strong>Flume</strong></td><td>Collecter et acheminer en continu des journaux et événements vers HDFS ou HBase</td><td>Ex. logs des serveurs web vers HDFS (aujourd'hui souvent Kafka, NiFi)</td></tr>
+    <tr><td><strong>ZooKeeper</strong></td><td>Coordonner les services distribués : configuration partagée, synchronisation, élection de leader</td><td>Ex. désigner le NameNode actif en haute disponibilité</td></tr>
+    <tr><td><strong>Oozie</strong></td><td>Enchaîner et planifier des tâches Hadoop en workflows</td><td>Ex. chaque nuit : importer, transformer, exporter (souvent remplacé par Airflow)</td></tr>
+    <tr><td><strong>Ambari</strong></td><td>Installer, configurer, superviser un cluster depuis une interface web</td><td>Tableau de bord, alertes, API REST</td></tr>
+  </table></div>
+
+  <h3>Pig et Hive</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Critère</th><th>Pig</th><th>Hive</th></tr>
+    <tr><td>Langage</td><td>Pig Latin : procédural, flux de données</td><td>HiveQL : déclaratif, proche de SQL</td></tr>
+    <tr><td>Créé par</td><td>Yahoo</td><td>Facebook</td></tr>
+    <tr><td>Public</td><td>Développeurs, data engineers</td><td>Analystes de données</td></tr>
+    <tr><td>Usage</td><td>Transformations complexes étape par étape</td><td>Requêtes et rapports sur données structurées</td></tr>
+    <tr><td>Schéma</td><td>Optionnel, défini à la volée</td><td>Défini à l'avance dans le metastore</td></tr>
+  </table></div>
+  <p>Hadoop aujourd'hui : les concepts restent ; MapReduce est remplacé par Spark ; Pig, Flume, Oozie et Mahout reculent ; HDFS est concurrencé par le stockage objet (S3). Cloudera et Hortonworks ont fusionné en 2019 ; Hadoop existe en version managée dans le cloud (EMR, Dataproc, HDInsight).</p>
+
+  <h2 id="hdfs">HDFS : architecture <a class="tombe" href="../examens/2023-2024.html#ex2">tombé à chaque examen</a></h2>
+  <p><strong>HDFS</strong> (Hadoop Distributed File System) est un <strong>système de fichiers distribué</strong> qui stocke de très gros volumes sur un ensemble de machines en cluster. Les fichiers sont découpés en <strong>blocs</strong> (128 Mo par défaut), <strong>répliqués</strong> sur plusieurs serveurs (3 par défaut) pour la fiabilité et la disponibilité.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Élément</th><th>Rôle (à écrire tel quel à l'examen)</th></tr>
+    <tr><td><strong>NameNode</strong></td><td>Nœud maître. Stocke les noms des fichiers et des blocs ainsi que leur localisation dans le cluster : les <strong>métadonnées</strong> (« un gros annuaire », « chef d'orchestre »). Il ne stocke pas les données.</td></tr>
+    <tr><td><strong>Secondary NameNode</strong></td><td>Sert de NameNode de secours en cas de défaillance du nœud maître, en sauvegardant l'annuaire (les métadonnées) de manière régulière.</td></tr>
+    <tr><td><strong>DataNodes</strong></td><td>Nœuds de stockage (« travailleurs »). Gèrent les opérations de stockage locales : création, suppression et réplication des blocs, sur instruction du NameNode. Ils envoient régulièrement un <em>heartbeat</em> au NameNode.</td></tr>
+    <tr><td><strong>Bloc</strong></td><td>Morceau de fichier de taille fixe (128 Mo par défaut, 64 Mo dans Hadoop 1). Le dernier bloc a la taille du reste.</td></tr>
+    <tr><td><strong>Réplication</strong></td><td>Chaque bloc est copié sur 3 DataNodes différents (facteur de réplication 3) : tolérance aux pannes.</td></tr>
+  </table></div>
+  <div class="box"><div class="box-title">Secondary NameNode : ce que disent les corrigés</div>
+    <p>Corrigé 2023-24 : « sert de NameNode de secours en sauvegardant l'annuaire de manière régulière ». Corrigé 2025-26 : « assure la haute disponibilité, prend le relais en cas de panne du NameNode actif, synchronisation continue des métadonnées ». <strong>Écrivez ces idées-là</strong>, c'est ce qui est noté.</p>
+    <p>Pour votre culture : dans Hadoop, le Secondary NameNode fait surtout des <em>checkpoints</em> (il fusionne l'image des métadonnées <code>fsimage</code> et le journal <code>edits</code>) ; la reprise automatique est le rôle du <em>Standby NameNode</em> en haute disponibilité. Vous pouvez ajouter cette précision en une phrase.</p>
+  </div>
+
+  <h3>HDFS et un système de fichiers classique <a class="tombe" href="../examens/2025-2026-type.html#ex1">tombé en 2025-26</a></h3>
+  <div class="table-wrap"><table>
+    <tr><th>HDFS</th><th>Système classique</th></tr>
+    <tr><td>Distribué</td><td>Centralisé</td></tr>
+    <tr><td>Tolérant aux pannes (réplication)</td><td>Peu tolérant</td></tr>
+    <tr><td>Optimisé pour les gros fichiers</td><td>Optimisé pour les petits fichiers</td></tr>
+    <tr><td>Accès séquentiel (écrire une fois, lire souvent)</td><td>Accès aléatoire</td></tr>
+  </table></div>
+  <p>HDFS permet le <strong>stockage distribué</strong> et la <strong>tolérance aux pannes</strong>. Il ne gère pas de transactions ACID et n'exécute pas de requêtes SQL (QCM 2025-26).</p>
+
+  <h2 id="blocs">Calcul des blocs <a class="tombe" href="../examens/2018-2019.html#ex4">tombé 4 fois</a></h2>
+  <p>Nombre de blocs = taille du fichier ÷ taille de bloc, <strong>arrondi au supérieur</strong>. Le dernier bloc contient le reste.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Fichier</th><th>Bloc</th><th>Calcul</th><th>Résultat</th><th>Sujet</th></tr>
+    <tr><td>300 Mo</td><td>128 Mo</td><td>300 / 128 ≈ 2,34</td><td>3 blocs : 128 + 128 + 44 Mo</td><td><a href="../examens/2023-2024.html#ex2">2023-24</a></td></tr>
+    <tr><td>410 Mo</td><td>64 Mo</td><td>410 / 64 ≈ 6,4</td><td>7 blocs : 6 × 64 + 26 Mo</td><td><a href="../examens/2025-2026-type.html#ex3">2025-26</a></td></tr>
+    <tr><td>1 Go</td><td>128 Mo</td><td>1024 / 128 = 8</td><td>8 blocs de 128 Mo</td><td>Cours</td></tr>
+  </table></div>
+  <p>Espace disque total = taille du fichier × facteur de réplication (410 Mo × 3 = 1230 Mo ; nombre de copies de blocs = 7 × 3 = 21). Un bloc de 26 Mo n'occupe que 26 Mo sur le disque, pas 64.</p>
+  <figure class="memo" data-memo="blocs"></figure>
+
+  <figure>
+    <svg viewBox="0 0 640 300" role="img" aria-labelledby="hdfs-t">
+      <title id="hdfs-t">Stockage de fichier.txt de 300 Mo en 3 blocs répliqués sur 4 DataNodes</title>
+      <rect class="svg-fact" x="230" y="12" width="180" height="64" rx="4"/>
+      <text class="svg-tr" x="320" y="32" text-anchor="middle">NameNode</text>
+      <text class="svg-t" x="320" y="50" text-anchor="middle">fichier.txt : A → DN1, DN2, DN3</text>
+      <text class="svg-t" x="320" y="66" text-anchor="middle">B → DN2, DN3, DN4 · C → DN1, DN3, DN4</text>
+      <rect class="svg-fill" x="460" y="20" width="160" height="48" rx="4"/>
+      <text class="svg-tb" x="540" y="40" text-anchor="middle">Secondary NN</text>
+      <text class="svg-t" x="540" y="58" text-anchor="middle">copie de l'annuaire</text>
+      <line class="svg-line" x1="410" y1="44" x2="460" y2="44" stroke-dasharray="4 3"/>
+      <rect class="svg-fill" x="20" y="20" width="170" height="48" rx="4"/>
+      <text class="svg-tb" x="105" y="40" text-anchor="middle">fichier.txt 300 Mo</text>
+      <text class="svg-t" x="105" y="58" text-anchor="middle">A 128 · B 128 · C 44 Mo</text>
+      <g>
+        <line class="svg-line" x1="320" y1="76" x2="85" y2="140"/>
+        <line class="svg-line" x1="320" y1="76" x2="245" y2="140"/>
+        <line class="svg-line" x1="320" y1="76" x2="405" y2="140"/>
+        <line class="svg-line" x1="320" y1="76" x2="565" y2="140"/>
+      </g>
+      <g>
+        <rect class="svg-fill" x="20" y="140" width="130" height="140" rx="4"/>
+        <text class="svg-tb" x="85" y="160" text-anchor="middle">DataNode 1</text>
+        <rect x="40" y="172" width="90" height="28" fill="#1f2f73"/><text x="85" y="191" text-anchor="middle" fill="#fff" font-size="12">A (128 Mo)</text>
+        <rect x="40" y="208" width="90" height="16" fill="#b3bfeb"/><text x="85" y="220" text-anchor="middle" fill="#1d2230" font-size="11">C (44 Mo)</text>
+
+        <rect class="svg-fill" x="180" y="140" width="130" height="140" rx="4"/>
+        <text class="svg-tb" x="245" y="160" text-anchor="middle">DataNode 2</text>
+        <rect x="200" y="172" width="90" height="28" fill="#1f2f73"/><text x="245" y="191" text-anchor="middle" fill="#fff" font-size="12">A (128 Mo)</text>
+        <rect x="200" y="208" width="90" height="28" fill="#6d7fc9"/><text x="245" y="227" text-anchor="middle" fill="#fff" font-size="12">B (128 Mo)</text>
+
+        <rect class="svg-fill" x="340" y="140" width="130" height="140" rx="4"/>
+        <text class="svg-tb" x="405" y="160" text-anchor="middle">DataNode 3</text>
+        <rect x="360" y="172" width="90" height="28" fill="#1f2f73"/><text x="405" y="191" text-anchor="middle" fill="#fff" font-size="12">A (128 Mo)</text>
+        <rect x="360" y="208" width="90" height="28" fill="#6d7fc9"/><text x="405" y="227" text-anchor="middle" fill="#fff" font-size="12">B (128 Mo)</text>
+        <rect x="360" y="244" width="90" height="16" fill="#b3bfeb"/><text x="405" y="256" text-anchor="middle" fill="#1d2230" font-size="11">C (44 Mo)</text>
+
+        <rect class="svg-fill" x="500" y="140" width="130" height="140" rx="4"/>
+        <text class="svg-tb" x="565" y="160" text-anchor="middle">DataNode 4</text>
+        <rect x="520" y="172" width="90" height="28" fill="#6d7fc9"/><text x="565" y="191" text-anchor="middle" fill="#fff" font-size="12">B (128 Mo)</text>
+        <rect x="520" y="208" width="90" height="16" fill="#b3bfeb"/><text x="565" y="220" text-anchor="middle" fill="#1d2230" font-size="11">C (44 Mo)</text>
+      </g>
+    </svg>
+    <figcaption>Le schéma attendu en 2023-24 : taille de chaque bloc (A et B 128 Mo, C 44 Mo), les DataNodes qui portent chaque bloc, la réplication (3 copies, jamais deux fois sur le même nœud) et les emplacements inscrits sur le NameNode et le Secondary NameNode.</figcaption>
+  </figure>
+
+  <h2 id="ecriture">Écriture d'un fichier par un client</h2>
+  <p>En 2023-24, chaque bonne étape valait 0,25 point. Les diapositives ne détaillent pas ces étapes : voici le déroulé standard d'HDFS.</p>
+  <ol>
+    <li>Le client découpe le fichier en blocs (A, B, C) de la taille configurée.</li>
+    <li>Le client contacte le <strong>NameNode</strong> pour demander l'écriture de fichier.txt.</li>
+    <li>Le NameNode vérifie les droits et que le fichier n'existe pas, puis l'enregistre dans l'espace de noms.</li>
+    <li>Pour chaque bloc, le NameNode renvoie la liste des <strong>DataNodes</strong> qui vont le stocker (3 si la réplication est 3).</li>
+    <li>Le client envoie le bloc au premier DataNode.</li>
+    <li>Le premier DataNode transmet le bloc au deuxième, qui le transmet au troisième : c'est le <strong>pipeline de réplication</strong>.</li>
+    <li>Les DataNodes renvoient un accusé de réception (ACK) le long du pipeline jusqu'au client.</li>
+    <li>On recommence pour le bloc suivant (B, puis C).</li>
+    <li>Le client signale au NameNode la fin de l'écriture ; le NameNode enregistre définitivement les métadonnées (blocs et emplacements), sauvegardées aussi par le Secondary NameNode.</li>
+  </ol>
+  <figure class="memo" data-memo="ecriture"></figure>
+
+  <h2 id="lecture">Lecture d'un fichier par un client <a class="tombe" href="../examens/2025-2026-type.html#ex3">tombé 2 fois</a></h2>
+  <ol>
+    <li>Le client interroge le <strong>NameNode</strong> pour le fichier.</li>
+    <li>Le NameNode retourne la <strong>liste des blocs et leurs localisations</strong> (les DataNodes de chaque bloc, le plus proche en premier).</li>
+    <li>Le client <strong>lit directement les blocs depuis les DataNodes</strong>, sans repasser par le NameNode.</li>
+    <li>Le client <strong>reconstruit le fichier</strong> en assemblant les blocs dans l'ordre. Si un DataNode ne répond pas, il lit une autre réplique.</li>
+  </ol>
+  <figure class="memo" data-memo="lecture"></figure>
+
+  <h2 id="panne">Panne d'un DataNode</h2>
+  <ol>
+    <li><strong>Détection par heartbeat</strong> : le DataNode n'envoie plus son signal régulier, le NameNode le déclare mort.</li>
+    <li><strong>Réplication automatique</strong> des blocs qui n'ont plus que 2 copies, vers d'autres DataNodes, pour revenir au facteur 3.</li>
+    <li><strong>Mise à jour des métadonnées</strong> du NameNode (nouveaux emplacements).</li>
+  </ol>
+  <p>Aucune donnée n'est perdue tant qu'il reste une réplique : c'est pour cela que les 3 copies sont sur 3 nœuds différents.</p>
+  <figure class="memo" data-memo="panne"></figure>
+
+  <h2 id="mapreduce">MapReduce <a class="tombe" href="../examens/2023-2024.html#ex4">tombé en 2023-24</a></h2>
+  <p>Un algorithme MapReduce s'appelle un <strong>job</strong>. Il travaille avec des paires clé-valeur (k, v). Un job est défini par deux fonctions :</p>
+  <pre><code>map    : (k1 ; v1)   → {(k2 ; v2)}
+reduce : (k2 ; {v2}) → {(k3 ; v3)}</code></pre>
+  <ol>
+    <li><strong>Split</strong> : l'entrée est découpée en fragments, un par tâche Map.</li>
+    <li><strong>Map</strong> : chaque fragment est traité en parallèle, localement ; il produit des paires (clé, valeur).</li>
+    <li><strong>Shuffle &amp; Sort</strong> : les paires sont regroupées par clé et triées : (clé, [v1, v2, …]).</li>
+    <li><strong>Reduce</strong> : pour chaque clé, on agrège la liste de valeurs (somme, max…).</li>
+  </ol>
+  <h3>WordCount</h3>
+  <pre><code>map(clé, ligne) :
+    pour chaque mot m de la ligne :
+        émettre (m, 1)
+
+reduce(m, [1, 1, …]) :
+    émettre (m, somme de la liste)</code></pre>
+  <p>Exemple : fragments « le vent » et « le ciel ». Map → (le,1)(vent,1) et (le,1)(ciel,1). Shuffle → ciel(1), le(1,1), vent(1). Reduce → ciel 1, le 2, vent 1.</p>
+  <figure class="memo" data-memo="mapreduce"></figure>
+  <p>La méthode complète et le déroulé de l'examen sont dans <a href="../methodes.html#mapreduce">Méthodes</a> et dans <a href="../examens/2023-2024.html#ex4">l'examen 2023-24</a>.</p>
+  <div class="box warn"><div class="box-title">Pièges du Vrai/Faux 2024-25</div>
+    <ul>
+      <li>« Le NameNode est un modèle d'analyse qui traite des données avec un algorithme parallèle » : <strong>Faux</strong>, ça décrit MapReduce. Le NameNode gère les métadonnées.</li>
+      <li>« MapReduce est un serveur très disponible qui gère l'espace de noms et contrôle l'accès aux fichiers » : <strong>Faux</strong>, ça décrit le NameNode.</li>
+      <li>« HDFS est un système de gestion de fichiers distribué » : <strong>Vrai</strong>.</li>
+    </ul>
+  </div>
+
+  <div class="page-nav"><a href="bigdata-intro.html">Big Data : concepts</a><a href="dw-intro.html">Entrepôt de données</a></div>
+</main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/memo.js"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sujet : produits laitiers — Révision Big Data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="ex-laitiers">
+<main>
+  <h1>Sujet : produits laitiers (un seul énoncé, 15 questions)</h1>
+  <p class="lead">Ancien sujet M2 WIC, année non indiquée, durée 1 h, 20 points, corrigé type. Tout le sujet porte sur un seul entrepôt : fait, mesures, dimensions, étoile, hiérarchie, second fait, modèle relationnel, ETL, requête SQL et cube. Le corrigé contient deux erreurs importantes, signalées en rouge.</p>
+  <p><span class="official">Corrigé officiel</span> : réponse du corrigé type de l'enseignant. <span class="proposed">Corrigé proposé</span> : réponse rédigée d'après le cours.</p>
+  <div class="toolbar" data-corr-tools></div>
+
+  <h2 id="enonce">L'énoncé</h2>
+  <p>Une entreprise de fabrication de produits laitiers (lait, fromage…) souhaite mettre en place un système d'information décisionnel sous la forme d'un entrepôt de données pour observer son activité de ventes au niveau des différents lieux de distribution de ses articles, et cela dans plusieurs villes. Ces lieux de distribution sont renseignés par leur marque, leur type (en fonction de leur surface), leur adresse (code postal et ville), leur wilaya, leur région (ouest, centre…). Les ventes sont renseignées selon une période qui se décline en mois, en trimestre et année. Les ventes sont observées par le nombre d'articles selon le type.</p>
+
+  <h2 id="faits">Faits, mesures, dimensions <span class="pts">5,5 pts</span></h2>
+
+  <div class="q"><p class="q-text">1. C'est quoi une table de faits ? (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Elle contient des <strong>mesures</strong> (ex. unités vendues) et les <strong>clés étrangères</strong> faisant référence à chaque table de dimension.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Quel est le fait à observer dans cette étude ? (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>VENTES</strong>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Quelles sont les mesures pouvant être conçues dans cette étude ? (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Le <strong>nombre d'articles</strong> (« les ventes sont observées par le nombre d'articles »).</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">4. C'est quoi une table de dimension ? (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Une dimension est définie par une hiérarchie de sous-ensembles (jour est inclus dans mois).</p>
+      <p>Pour une réponse complète : une table de dimension décrit un <strong>axe d'analyse</strong> (qui, quoi, où, quand) avec une clé primaire et des attributs descriptifs, souvent organisés en hiérarchie. Voir <a href="../cours/modelisation.html#dimension">dimensions et hiérarchies</a>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">5. Quelles sont les dimensions à observer dans cette étude ? (1,5 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>Produit, Région (le lieu de distribution) et Temps</strong>. Les « types » d'articles donnent le produit, les lieux de distribution donnent la dimension géographique, la période donne le temps.</p>
+    </div></details></div>
+
+  <h2 id="etoile">Schéma en étoile et hiérarchie <span class="pts">4 pts</span></h2>
+
+  <div class="q"><p class="q-text">6. Construisez le modèle en étoile de cet entrepôt de données. (2 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <pre><code>PRODUIT (<u>Numéro_Produit</u>, Nom_Produit, Quantité_en_stock)
+REGION  (<u>Numéro_Région</u>, Nom_Région, Wilaya, Magasin)
+TEMPS   (<u>ID_Temps</u>, Jour, Mois, Année)
+VENTES  (#Numéro_Produit, #Numéro_Région, #ID_Temps, Nombre_d_articles)</code></pre>
+      <p>Le corrigé ajoute aussi « Quantité en stock » dans TEMPS : c'est une erreur de copie, l'attribut appartient à PRODUIT. Vous pouvez ajouter dans la dimension géographique les attributs de l'énoncé (marque, type, code postal, ville) et le trimestre dans TEMPS.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">7. Donnez un exemple d'une hiérarchie que nous pouvons avoir dans cette étude. (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>Région → Ville → Magasin</strong> (du plus large au plus fin). Autre exemple : Année → Trimestre → Mois.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">8. Modifiez ce modèle pour représenter explicitement cette hiérarchie. (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>On sort chaque niveau de la hiérarchie dans sa propre table : on obtient un <strong>flocon</strong>.</p>
+      <pre><code>REGION  (<u>Numéro_Région</u>, Nom_Région)
+WILAYA  (<u>Numéro_Wilaya</u>, Nom_Wilaya, #Numéro_Région)
+MAGASIN (<u>Numéro_Magasin</u>, Nom_Magasin, #Numéro_Wilaya)</code></pre>
+      <p>Le corrigé ne dessine pas les clés étrangères entre les niveaux : écrivez-les, ce sont elles qui portent la hiérarchie. La table de faits pointe alors vers le niveau le plus fin (le magasin).</p>
+    </div></details></div>
+
+  <h2 id="constellation">Un second fait <span class="pts">6 pts</span></h2>
+
+  <div class="q"><p class="q-text">9. Comment s'appelle un modèle conceptuel d'entrepôt de données contenant au moins deux faits ? (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel : Flocon de neige</span>
+      <p><span class="note-red">Erreur du corrigé.</span> Un modèle avec au moins deux faits qui partagent des dimensions est un <strong>schéma en constellation</strong> (galaxy schema). Le flocon est une étoile dont les dimensions sont normalisées. C'est la réponse du cours, et celle du <a href="sujet-restaurant.html#q8">sujet Allo jibli</a> et du <a href="sujet-ventes.html#ex1">sujet ventes</a>. Répondez <strong>constellation</strong>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">10. Faites une proposition d'un deuxième fait pour notre entrepôt de données. (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>TRANSPORT</strong>, avec la mesure coût de transport. D'autres faits sont possibles (production, stocks, commandes), à condition de partager des dimensions avec VENTES.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">11. Donnez le nouveau modèle conceptuel avec ce nouveau fait. (2 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <pre><code>PRODUIT      (<u>Numéro_Produit</u>, Nom_Produit, Quantité_en_stock)
+REGION       (<u>Numéro_Région</u>, Nom_Région, Wilaya, Magasin)
+TEMPS        (<u>ID_Temps</u>, Jour, Mois, Année)
+TRANSPORTEUR (<u>Numéro_Transporteur</u>, Nom_Transporteur, Type)
+VENTES       (#Numéro_Produit, #Numéro_Région, #ID_Temps, Nombre_d_articles)
+TRANSPORT    (#Numéro_Transporteur, #Numéro_Région, #ID_Temps, Coût_de_transport)</code></pre>
+      <p>Les deux faits partagent REGION et TEMPS : c'est une constellation.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">12. Donnez le modèle relationnel associé à ce modèle conceptuel. (2 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <pre><code>Produit      (<u>Numéro_Produit</u>, Nom_Produit, Quantité_en_stock)
+Région       (<u>Numéro_Région</u>, Nom_Région, Wilaya, Magasin)
+Temps        (<u>ID_Temps</u>, Jour, Mois, Année)
+Transporteur (<u>Numéro_Transporteur</u>, Nom_Transporteur, Type)
+Ventes       (<u>#Numéro_Produit, #Numéro_Région, #ID_Temps</u>, Nombre_d_articles)
+Transport    (<u>#Numéro_Transporteur, #Numéro_Région, #ID_Temps</u>, Coût_de_transport)</code></pre>
+      <p>Dans une table de faits, la clé primaire est la combinaison des clés étrangères.</p>
+    </div></details></div>
+
+  <h2 id="etl-sql">ETL, requête et cube <span class="pts">4,5 pts</span></h2>
+
+  <div class="q"><p class="q-text">13. Donnez un exemple d'un outil ou application pouvant être utilisé dans chaque étape (extraction, transformation, chargement) de l'ETL pour alimenter l'entrepôt de données. (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Le corrigé donne seulement <strong>SQL*Loader</strong>. La question demande un outil par étape ; d'après le cours :</p>
+      <ul>
+        <li>Extraction : SPOOL, dblink, export (EXP).</li>
+        <li>Transformation : fonctions et commandes SQL (UPDATE, DECODE), PL/SQL.</li>
+        <li>Chargement : SQL*Loader (<code>sqlldr</code>), import (IMP), <code>CREATE TABLE … AS SELECT</code>.</li>
+      </ul>
+      <p>Voir <a href="../cours/etl.html#oracle">les outils Oracle</a>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">14. Donnez la requête qui retourne la quantité de produits vendus par wilaya et par mois. (2 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <pre><code>SELECT Nom_Produit, SUM(Nombre_d_articles)
+FROM Produit P, Region R, Temps T, Ventes V
+WHERE V.Numéro_Produit = P.Numéro_Produit
+  AND V.Numéro_Région = R.Numéro_Région
+  AND V.ID_Temps = T.ID_Temps
+GROUP BY Nom_Produit, Numéro_Produit, Numéro_Région, ID_Temps;</code></pre>
+      <p><span class="note-red">Le corrigé ne répond pas à la question :</span> il regroupe par produit, région et identifiant de temps, pas par wilaya et par mois. Requête qui répond à la question, sur le schéma de la question 6 :</p>
+      <pre><code>SELECT R.Wilaya, T.Année, T.Mois, SUM(V.Nombre_d_articles) AS quantité_vendue
+FROM Ventes V, Region R, Temps T
+WHERE V.Numéro_Région = R.Numéro_Région
+  AND V.ID_Temps = T.ID_Temps
+GROUP BY R.Wilaya, T.Année, T.Mois;</code></pre>
+      <p>Règle : les colonnes du « par » vont dans le SELECT et dans le GROUP BY, la mesure dans SUM. On garde l'année pour ne pas mélanger janvier 2023 et janvier 2024.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">15. Donnez un exemple d'un cube de données associé au modèle de l'entrepôt de la question 6. (1,5 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>La réponse peut être un cube dessiné ou des tableaux : un tableau Produit × Ville par mois (une tranche du cube par mois).</p>
+      <div class="cols">
+        <div class="table-wrap"><table>
+          <tr><th>Janvier</th><th class="num">SBA</th><th class="num">ORN</th><th class="num">TLM</th></tr>
+          <tr><td>Fromage</td><td class="num">10</td><td class="num">25</td><td class="num">12</td></tr>
+          <tr><td>L'ben</td><td class="num">12</td><td class="num">26</td><td class="num">8</td></tr>
+          <tr><td>Yaourt</td><td class="num">9</td><td class="num">22</td><td class="num">15</td></tr>
+        </table></div>
+        <div class="table-wrap"><table>
+          <tr><th>Février</th><th class="num">SBA</th><th class="num">ORN</th><th class="num">TLM</th></tr>
+          <tr><td>Fromage</td><td class="num">12</td><td class="num">22</td><td class="num">13</td></tr>
+          <tr><td>L'ben</td><td class="num">14</td><td class="num">24</td><td class="num">12</td></tr>
+          <tr><td>Yaourt</td><td class="num">10</td><td class="num">28</td><td class="num">12</td></tr>
+        </table></div>
+        <div class="table-wrap"><table>
+          <tr><th>Mars</th><th class="num">SBA</th><th class="num">ORN</th><th class="num">TLM</th></tr>
+          <tr><td>Fromage</td><td class="num">22</td><td class="num">15</td><td class="num">15</td></tr>
+          <tr><td>L'ben</td><td class="num">23</td><td class="num">19</td><td class="num">14</td></tr>
+          <tr><td>Yaourt</td><td class="num">19</td><td class="num">21</td><td class="num">13</td></tr>
+        </table></div>
+      </div>
+      <p>Les trois axes : Produit (lignes), lieu (colonnes), Temps (un tableau par mois). Chaque cellule est la mesure, le nombre d'articles vendus.</p>
+    </div></details></div>
+
+  <div class="page-nav"><a href="sujet-ventes.html">Sujet : ventes commerciales</a><a href="sujet-restaurant.html">Sujet : Allo jibli</a></div>
+</main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Méthodes d'exercices — Révision Big Data</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="" data-page="methodes" data-track>
+<main>
+  <h1>Méthodes d'exercices</h1>
+  <p class="lead">Les cinq exercices qui reviennent, avec la marche à suivre pas à pas et ce que le correcteur attend. Apprenez la marche à suivre, puis entraînez-vous sur les anciens sujets.</p>
+
+  <h2 id="hdfs">Exercice HDFS <span class="pts">5 pts</span></h2>
+  <p>Énoncé type : « un cluster avec 1 NameNode, 1 Secondary NameNode, n DataNodes, bloc de X Mo, réplication 3 ; un fichier de T Mo ».</p>
+  <ol>
+    <li><strong>Nombre de blocs</strong> : écrivez le calcul, T / X, puis arrondissez au supérieur. « 410 / 64 ≈ 6,4 donc 7 blocs. »</li>
+    <li><strong>Taille des blocs</strong> : (nombre − 1) blocs de X Mo, et un dernier bloc de T − (nombre − 1) × X. « 6 × 64 = 384 ; 410 − 384 = 26 Mo. »</li>
+    <li><strong>Rôles</strong> : NameNode = métadonnées (annuaire des fichiers, blocs, emplacements) ; Secondary = sauvegarde régulière de l'annuaire, secours en cas de panne ; DataNodes = stockage, création, suppression, réplication des blocs sur ordre du NameNode, heartbeat.</li>
+    <li><strong>Schéma</strong> : dessinez le NameNode en haut avec la table « bloc → DataNodes », le Secondary à côté, puis les DataNodes en dessous avec chaque bloc 3 fois, jamais deux copies sur le même nœud. Écrivez la taille de chaque bloc.</li>
+    <li><strong>Écriture</strong> : client → NameNode (création) → liste de DataNodes par bloc → envoi au 1er DataNode → pipeline vers le 2e et le 3e → accusés de réception → bloc suivant → fin, métadonnées enregistrées.</li>
+    <li><strong>Lecture</strong> : client → NameNode → localisations des blocs → lecture directe sur les DataNodes → reconstruction du fichier.</li>
+    <li><strong>Panne d'un DataNode</strong> : plus de heartbeat, donc détection ; re-réplication des blocs sous-répliqués ; mise à jour des métadonnées.</li>
+  </ol>
+  <div class="box tip"><div class="box-title">Pour gagner les points</div>
+    <p>Chaque étape est notée séparément (0,25 point par étape en 2023-24) : numérotez vos étapes, une idée par ligne. Pour l'espace disque total, multipliez la taille du fichier par la réplication, pas le nombre de blocs par la taille de bloc.</p>
+  </div>
+  <div class="box"><div class="box-title">Plusieurs fichiers, ou pas de facteur de réplication donné</div>
+    <p>Avec plusieurs fichiers, chaque fichier a ses propres blocs : un bloc ne contient jamais deux fichiers (en 2018-19, 54 Mo donne un bloc de 54 Mo, pas un morceau partagé). Nommez les blocs A, B, C… dans l'ordre. Si l'énoncé ne donne pas la réplication, écrivez celle que vous prenez : les anciens corrigés prennent 2, Hadoop en met 3 par défaut.</p>
+  </div>
+  <p>À refaire : <a href="examens/2023-2024.html#ex2">2023-24 exercice 2</a>, <a href="examens/2025-2026-type.html#ex3">2025-26 exercice 3</a>, <a href="examens/2018-2019.html#ex4">2018-19 exercice 4</a> (trois fichiers), <a href="examens/sujet-ventes.html#ex3">sujet ventes exercice 3</a>, <a href="exercices.html#e1">exercice corrigé 1</a>.</p>
+
+  <h2 id="etoile">Schéma en étoile puis en flocon <span class="pts">4 à 10 pts</span></h2>
+  <ol>
+    <li><strong>Trouver le fait</strong> : le sujet d'analyse, souvent un nom d'action (ventes, consommations, locations). Il donne le nom de la table de faits.</li>
+    <li><strong>Trouver les mesures</strong> : les nombres qu'on veut additionner (chiffre d'affaires, montant, quantité, consommation). Ils vont dans la table de faits.</li>
+    <li><strong>Trouver les dimensions</strong> : chaque « par … » de l'énoncé (« par date, client et vendeur ») et chaque « qui, quoi, où, quand ». Pensez toujours au <strong>Temps</strong>.</li>
+    <li><strong>Écrire les dimensions</strong> : une clé primaire soulignée (id_…) et des attributs descriptifs. Mettez les niveaux de hiérarchie dans la même table (produit, famille ; jour, mois, année).</li>
+    <li><strong>Écrire la table de faits</strong> : une clé étrangère #id_… vers chaque dimension, puis les mesures. Sa clé primaire est la combinaison des clés étrangères.</li>
+    <li><strong>Dessiner l'étoile</strong> : la table de faits au centre, les dimensions autour, un trait vers chacune. Indiquez « table de faits » et « dimension » sur chaque table.</li>
+    <li><strong>Modèle relationnel</strong> : une ligne par table, <code>TABLE (<u>clé</u>, attributs, #clé_étrangère)</code>.</li>
+    <li><strong>Passer au flocon</strong> : pour chaque hiérarchie (produit → famille, client → ville, vendeur → service), sortez le niveau supérieur dans une nouvelle table avec sa propre clé, et remplacez-le par une clé étrangère. La table de faits ne change pas.</li>
+  </ol>
+  <div class="box warn"><div class="box-title">Erreurs qui coûtent des points</div>
+    <ul>
+      <li>Mettre des attributs descriptifs (nom du client) dans la table de faits.</li>
+      <li>Oublier la dimension Temps.</li>
+      <li>Oublier les clés, ou ne pas distinguer clé primaire et clé étrangère.</li>
+      <li>Relier deux dimensions entre elles dans une étoile : seules les dimensions d'un flocon se relient à leurs sous-dimensions.</li>
+      <li>Confondre constellation (plusieurs tables de faits) et flocon (dimensions normalisées). Même un corrigé s'y est trompé (<a href="examens/sujet-laitiers.html#constellation">sujet produits laitiers</a>) : à deux faits, c'est une constellation.</li>
+    </ul>
+  </div>
+  <p>À refaire : <a href="examens/2024-2025-ratt.html#ex2">rattrapage 2024-25 exercice 2</a>, <a href="examens/2025-2026-type.html#ex4">2025-26 exercice 4</a>, <a href="examens/2024-2025.html#ex2">2024-25 exercice 2</a>, <a href="examens/sujet-ventes.html#ex4">sujet ventes exercice 4</a> (les trois schémas), <a href="examens/sujet-laitiers.html">sujet produits laitiers</a> et <a href="examens/sujet-restaurant.html">Allo jibli</a> (de l'étoile au relationnel), <a href="exercices.html#e2">exercice corrigé 2</a>.</p>
+
+  <h2 id="olap">Opérations OLAP sur un cube <span class="pts">6 pts</span></h2>
+  <p>Commencez par écrire les trois faces du cube (une par dimension fixée), comme dans le corrigé 2023-24. Ensuite, pour chaque opération :</p>
+  <div class="table-wrap"><table>
+    <tr><th>Opération</th><th>Ce que vous devez faire sur la copie</th></tr>
+    <tr><td><strong>Switch(a, b)</strong></td><td>Recopier les tableaux en échangeant les lignes (ou colonnes) a et b. Les valeurs ne changent pas.</td></tr>
+    <tr><td><strong>Split(D)</strong></td><td>Un tableau par membre de D, avec les deux autres dimensions en lignes et colonnes.</td></tr>
+    <tr><td><strong>Nest(D1, D2)</strong></td><td>Un seul tableau : en lignes, chaque membre de D1 contient les membres de D2 ; la troisième dimension en colonnes.</td></tr>
+    <tr><td><strong>Push(D)</strong></td><td>D disparaît des axes : chaque cellule contient « membre de D : valeur ».</td></tr>
+    <tr><td><strong>Roll-up(D)</strong></td><td>Additionner (ou la fonction donnée) sur D, ou monter d'un niveau dans sa hiérarchie. Posez les additions.</td></tr>
+    <tr><td><strong>Drill-down(D)</strong></td><td>Descendre d'un niveau (année → semestres). Inventer des valeurs dont la somme redonne la valeur de départ, et le dire.</td></tr>
+    <tr><td><strong>Slice(D = v)</strong></td><td>Garder la tranche D = v : un tableau 2D.</td></tr>
+    <tr><td><strong>Dice(D1 = v1, D2 = v2, …)</strong></td><td>Garder le sous-cube qui vérifie toutes les conditions. Si chaque dimension est fixée, il reste une seule cellule.</td></tr>
+    <tr><td><strong>Rotate</strong></td><td>Dire le sens de rotation et l'axe, puis montrer les nouvelles faces visibles. Les valeurs ne changent pas.</td></tr>
+  </table></div>
+  <div class="box tip"><div class="box-title">Pour gagner les points</div>
+    <p>Pour chaque opération : une phrase de définition, puis le tableau résultat. Le tableau rapporte plus que la définition. Surlignez ce qui a changé.</p>
+  </div>
+  <p>À refaire : <a href="examens/2023-2024.html#ex3">2023-24 exercice 3</a>, <a href="exercices.html#e3">exercice corrigé 3</a>. Les tableaux sont tous dans le <a href="cours/olap.html">cours OLAP</a>.</p>
+
+  <h2 id="sql">SQL : ROLLUP, CUBE, GROUPING SETS <span class="pts">4 pts</span></h2>
+  <ol>
+    <li><strong>Lister les regroupements</strong> produits par la clause :
+      <ul>
+        <li><code>ROLLUP(a, b, c)</code> → (a, b, c), (a, b), (a), () : on retire de droite à gauche, n + 1 regroupements.</li>
+        <li><code>CUBE(a, b)</code> → (a, b), (a), (b), () : toutes les combinaisons, 2<sup>n</sup> regroupements.</li>
+        <li><code>GROUPING SETS(…)</code> → exactement ceux qui sont écrits.</li>
+      </ul></li>
+    <li><strong>Pour une équivalence</strong>, écrivez la liste en <code>GROUPING SETS</code>, avec <code>()</code> pour le total général.</li>
+    <li><strong>Pour un résultat</strong>, calculez chaque regroupement l'un après l'autre. Les colonnes absentes du regroupement valent <code>NULL</code>.</li>
+    <li><strong>Vérifiez</strong> : le total général est égal à la somme de toute la colonne ; chaque sous-total est égal à la somme de ses lignes de détail.</li>
+    <li><strong>Ordonnez</strong> si un <code>ORDER BY</code> est demandé (les NULL viennent en dernier, par défaut, dans Oracle).</li>
+  </ol>
+  <pre><code>-- Combien de lignes ? CUBE(region, customer) avec 2 régions et 2 clients :
+-- (region, customer) : 4 lignes   (region) : 2   (customer) : 2   () : 1   → 9 lignes</code></pre>
+  <p>À refaire : <a href="examens/2025-2026-type.html#ex5">2025-26 exercice 5</a>, <a href="examens/2024-2025.html#ex3">2024-25 exercice 3</a> (ROLLUP sans ROLLUP, résultat à calculer), <a href="exercices.html#e4">exercice corrigé 4</a>.</p>
+
+  <h2 id="mapreduce">Dérouler MapReduce à la main <span class="pts">4 pts</span></h2>
+  <ol>
+    <li><strong>Simplifier</strong> chaque fragment comme le demande l'énoncé (ponctuation, singulier, mots de plus de 3 lettres, infinitif). Montrez le texte simplifié.</li>
+    <li><strong>Map</strong> : pour chaque fragment séparément, écrivez la liste des paires <code>(mot, 1)</code>, dans l'ordre du texte, doublons compris.</li>
+    <li><strong>Shuffle &amp; Sort</strong> : regroupez par mot toutes les valeurs, tous fragments confondus, et triez les mots : <code>bord (1, 1, 1)</code>.</li>
+    <li><strong>Reduce</strong> : additionnez chaque liste : <code>bord 3</code>.</li>
+    <li><strong>Vérifiez</strong> : le nombre total de paires du Map est égal à la somme des résultats du Reduce.</li>
+  </ol>
+  <div class="box tip"><div class="box-title">Pour gagner les points</div>
+    <p>Nommez chaque étape (Split, Map, Shuffle &amp; Sort, Reduce) et rappelez les signatures <code>map: (k1, v1) → {(k2, v2)}</code> et <code>reduce: (k2, {v2}) → {(k3, v3)}</code>. Dans WordCount, k1 est le numéro de ligne, v1 la ligne, k2 le mot, v2 la valeur 1, et v3 le total.</p>
+  </div>
+  <p>À refaire : <a href="examens/2023-2024.html#ex4">2023-24 exercice 4</a>, <a href="exercices.html#e5">exercice corrigé 5</a>.</p>
+
+  <h2 id="cours">Questions de cours et Vrai/Faux <span class="pts">4 à 10 pts</span></h2>
+  <ul>
+    <li>Les listes à savoir réciter : 3V/5V, 4 types de NoSQL, 3 types de schémas, ACID, CAP, 4 caractéristiques d'Inmon, E-T-L. Elles sont toutes sur la <a href="fiche.html">fiche</a>.</li>
+    <li>Pour une liste demandée, donnez <strong>le nom et une phrase d'explication</strong> par élément.</li>
+    <li>Pour une comparaison (« deux différences entre… »), faites un tableau à deux colonnes.</li>
+    <li>Vrai/Faux : cherchez le mot qui rend la phrase fausse : « uniquement », « seulement », « toujours », « automatiquement », « une seule source », « sans transformation », ou deux notions inversées (fait et dimension, atomicité et cohérence, NameNode et MapReduce).</li>
+    <li>QCM avec un nombre total de bonnes réponses annoncé : comptez vos croix avant de rendre.</li>
+  </ul>
+
+  <div class="page-nav"><a href="index.html">Tableau de bord</a><a href="exercices.html">Exercices corrigés</a></div>
+</main>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

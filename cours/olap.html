@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLAP et SQL analytique — Révision Big Data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="olap" data-track>
+<main>
+  <h1>OLAP et SQL analytique</h1>
+  <p class="lead">Les opérations sur les cubes (6 points sur un seul exercice en 2023-24) et leur traduction en SQL avec ROLLUP, CUBE et GROUPING SETS (4 points en 2025-26). Les exemples utilisent les données de l'examen 2023-24.</p>
+
+  <h2 id="cube">Rappel : le cube</h2>
+  <p>Un cube stocke et agrège des <strong>mesures</strong> (faits) selon plusieurs <strong>dimensions</strong>. Chaque cellule correspond à une combinaison unique de valeurs des dimensions. Une dimension contrôle le niveau de détail (granularité) grâce à sa hiérarchie (Jour → Mois → Trimestre → Année).</p>
+  <p>Données de référence (consommations EGE, sujet 2023-24) :</p>
+  <div class="cols">
+    <div class="table-wrap"><table>
+      <tr><th>2021</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+      <tr><td>Appart. 1</td><td class="num">10205</td><td class="num">4200</td><td class="num">3500</td></tr>
+      <tr><td>Appart. 2</td><td class="num">12500</td><td class="num">4000</td><td class="num">5800</td></tr>
+      <tr><td>Appart. 3</td><td class="num">21050</td><td class="num">4800</td><td class="num">6300</td></tr>
+    </table></div>
+    <div class="table-wrap"><table>
+      <tr><th>2022</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+      <tr><td>Appart. 1</td><td class="num">10250</td><td class="num">4320</td><td class="num">4500</td></tr>
+      <tr><td>Appart. 2</td><td class="num">12700</td><td class="num">4200</td><td class="num">5800</td></tr>
+      <tr><td>Appart. 3</td><td class="num">21200</td><td class="num">5000</td><td class="num">6800</td></tr>
+    </table></div>
+    <div class="table-wrap"><table>
+      <tr><th>2023</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+      <tr><td>Appart. 1</td><td class="num">10350</td><td class="num">4450</td><td class="num">4550</td></tr>
+      <tr><td>Appart. 2</td><td class="num">12600</td><td class="num">4800</td><td class="num">5900</td></tr>
+      <tr><td>Appart. 3</td><td class="num">21000</td><td class="num">5300</td><td class="num">6950</td></tr>
+    </table></div>
+  </div>
+
+  <h2 id="categories">Les trois catégories d'opérations</h2>
+  <p>Les opérations OLAP sont les manipulations qu'un analyste fait sur un cube pour l'explorer : changer de point de vue, modifier le niveau de détail, extraire un sous-ensemble. Elles sont interactives et dynamiques, contrairement aux requêtes SQL statiques ; les outils BI les traduisent en <code>GROUP BY</code>, <code>ROLLUP</code>, <code>CUBE</code>…</p>
+  <div class="table-wrap"><table>
+    <tr><th>Catégorie</th><th>Concerne</th><th>Opérations</th></tr>
+    <tr><td><strong>Restructuration</strong></td><td>La représentation : changer de point de vue</td><td>Rotate/Pivot, Switch, Split, Nest, Push</td></tr>
+    <tr><td><strong>Granularité</strong></td><td>Le niveau de détail</td><td>Roll-up, Drill-down</td></tr>
+    <tr><td><strong>Ensembliste</strong></td><td>L'extraction (sélection)</td><td>Slice, Dice</td></tr>
+  </table></div>
+  <p><span class="note-red">QCM 2025-26 : « Interval » et « Insert » ne sont pas des opérations OLAP ; Drill-down et Roll-up le sont.</span></p>
+  <figure class="memo" data-memo="olapops"></figure>
+
+  <h2 id="rotate">Rotate / Pivot</h2>
+  <p>Faire <strong>tourner le cube</strong> pour afficher d'autres dimensions sur les axes. Le point de vue change, <strong>pas les valeurs</strong>.</p>
+  <p>Exemple du cours : avant, X = Pièces, Y = Régions, profondeur = Années ; après, X = Années, Y = Pièces, profondeur = Régions.</p>
+  <p>Sur le sujet 2023-24, une rotation autour de l'axe « Énergies &amp; Eau » fait passer une autre face devant, par exemple la face « Années × Appartements pour l'Eau » :</p>
+  <div class="table-wrap"><table>
+    <tr><th>Eau</th><th class="num">Appart. 1</th><th class="num">Appart. 2</th><th class="num">Appart. 3</th></tr>
+    <tr><td>2023</td><td class="num">4550</td><td class="num">5900</td><td class="num">6950</td></tr>
+    <tr><td>2022</td><td class="num">4500</td><td class="num">5800</td><td class="num">6800</td></tr>
+    <tr><td>2021</td><td class="num">3500</td><td class="num">5800</td><td class="num">6300</td></tr>
+  </table></div>
+  <pre><code>-- Pivot en SQL : régions en lignes, pièces en colonnes, année fixée
+SELECT region,
+       SUM(CASE WHEN piece = 'Piece A' THEN quantite END) AS piece_a,
+       SUM(CASE WHEN piece = 'Piece B' THEN quantite END) AS piece_b
+FROM Ventes WHERE annee = 2023
+GROUP BY region;</code></pre>
+
+  <h2 id="switch">Switch (permutation)</h2>
+  <p><strong>Échanger l'ordre des membres d'une dimension</strong>. Les données ne changent pas, seulement l'ordre d'affichage (pour comparer plus facilement). Ex. Nord – Sud – Ouest – Est devient Sud – Nord – Ouest – Est.</p>
+  <p>switch(Appartement 2, Appartement 3) sur la face 2023 :</p>
+  <div class="table-wrap"><table>
+    <tr><th>2023</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+    <tr><td>Appart. 1</td><td class="num">10350</td><td class="num">4450</td><td class="num">4550</td></tr>
+    <tr><td class="hl">Appart. 3</td><td class="num">21000</td><td class="num">5300</td><td class="num">6950</td></tr>
+    <tr><td class="hl">Appart. 2</td><td class="num">12600</td><td class="num">4800</td><td class="num">5900</td></tr>
+  </table></div>
+  <p>À l'examen, le switch s'applique à <strong>toutes</strong> les faces qui contiennent la dimension Logements.</p>
+
+  <h2 id="split">Split (division)</h2>
+  <p><strong>Présenter chaque tranche du cube</strong> séparément : on passe de la représentation en 3D à plusieurs tableaux 2D, un par membre de la dimension choisie.</p>
+  <p>split(Logements) : un tableau par appartement, avec Années × Énergies.</p>
+  <div class="cols">
+    <div class="table-wrap"><table>
+      <tr><th>Appart. 1</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+      <tr><td>2021</td><td class="num">10205</td><td class="num">4200</td><td class="num">3500</td></tr>
+      <tr><td>2022</td><td class="num">10250</td><td class="num">4320</td><td class="num">4500</td></tr>
+      <tr><td>2023</td><td class="num">10350</td><td class="num">4450</td><td class="num">4550</td></tr>
+    </table></div>
+    <div class="table-wrap"><table>
+      <tr><th>Appart. 2</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+      <tr><td>2021</td><td class="num">12500</td><td class="num">4000</td><td class="num">5800</td></tr>
+      <tr><td>2022</td><td class="num">12700</td><td class="num">4200</td><td class="num">5800</td></tr>
+      <tr><td>2023</td><td class="num">12600</td><td class="num">4800</td><td class="num">5900</td></tr>
+    </table></div>
+    <div class="table-wrap"><table>
+      <tr><th>Appart. 3</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+      <tr><td>2021</td><td class="num">21050</td><td class="num">4800</td><td class="num">6300</td></tr>
+      <tr><td>2022</td><td class="num">21200</td><td class="num">5000</td><td class="num">6800</td></tr>
+      <tr><td>2023</td><td class="num">21000</td><td class="num">5300</td><td class="num">6950</td></tr>
+    </table></div>
+  </div>
+
+  <h2 id="nest">Nest (emboîtement)</h2>
+  <p><strong>Imbriquer les membres d'une dimension dans ceux d'une autre</strong> : on met toutes les informations du cube (mesures et membres) dans un seul tableau 2D, quel que soit le nombre de dimensions.</p>
+  <p>nest(Logements, Année) : en lignes, chaque appartement contient ses années.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Logement</th><th>Année</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+    <tr><td rowspan="3">Appart. 1</td><td>2021</td><td class="num">10205</td><td class="num">4200</td><td class="num">3500</td></tr>
+    <tr><td>2022</td><td class="num">10250</td><td class="num">4320</td><td class="num">4500</td></tr>
+    <tr><td>2023</td><td class="num">10350</td><td class="num">4450</td><td class="num">4550</td></tr>
+    <tr><td rowspan="3">Appart. 2</td><td>2021</td><td class="num">12500</td><td class="num">4000</td><td class="num">5800</td></tr>
+    <tr><td>2022</td><td class="num">12700</td><td class="num">4200</td><td class="num">5800</td></tr>
+    <tr><td>2023</td><td class="num">12600</td><td class="num">4800</td><td class="num">5900</td></tr>
+    <tr><td rowspan="3">Appart. 3</td><td>2021</td><td class="num">21050</td><td class="num">4800</td><td class="num">6300</td></tr>
+    <tr><td>2022</td><td class="num">21200</td><td class="num">5000</td><td class="num">6800</td></tr>
+    <tr><td>2023</td><td class="num">21000</td><td class="num">5300</td><td class="num">6950</td></tr>
+  </table></div>
+
+  <h2 id="push">Push (enfoncement)</h2>
+  <p><strong>Combiner les membres d'une dimension aux mesures</strong> : les membres deviennent du contenu de cellule, à côté de la valeur.</p>
+  <p>push(Logements) : la dimension Logements disparaît des axes, chaque cellule contient « appartement + valeur ».</p>
+  <div class="table-wrap"><table>
+    <tr><th>Année</th><th>Électricité</th><th>Gaz</th><th>Eau</th></tr>
+    <tr><td rowspan="3">2021</td><td>Appart. 1 : 10205</td><td>Appart. 1 : 4200</td><td>Appart. 1 : 3500</td></tr>
+    <tr><td>Appart. 2 : 12500</td><td>Appart. 2 : 4000</td><td>Appart. 2 : 5800</td></tr>
+    <tr><td>Appart. 3 : 21050</td><td>Appart. 3 : 4800</td><td>Appart. 3 : 6300</td></tr>
+    <tr><td rowspan="3">2022</td><td>Appart. 1 : 10250</td><td>Appart. 1 : 4320</td><td>Appart. 1 : 4500</td></tr>
+    <tr><td>Appart. 2 : 12700</td><td>Appart. 2 : 4200</td><td>Appart. 2 : 5800</td></tr>
+    <tr><td>Appart. 3 : 21200</td><td>Appart. 3 : 5000</td><td>Appart. 3 : 6800</td></tr>
+    <tr><td rowspan="3">2023</td><td>Appart. 1 : 10350</td><td>Appart. 1 : 4450</td><td>Appart. 1 : 4550</td></tr>
+    <tr><td>Appart. 2 : 12600</td><td>Appart. 2 : 4800</td><td>Appart. 2 : 5900</td></tr>
+    <tr><td>Appart. 3 : 21000</td><td>Appart. 3 : 5300</td><td>Appart. 3 : 6950</td></tr>
+  </table></div>
+  <p>Différence avec nest : dans <strong>nest</strong> les membres restent des <strong>en-têtes de lignes</strong> ; dans <strong>push</strong> ils entrent <strong>dans les cellules</strong>.</p>
+
+  <h2 id="rollup">Roll-up (forage vers le haut)</h2>
+  <p><strong>Agréger selon la hiérarchie</strong> : passer à un niveau moins détaillé (Semaine → Mois, Mois → Année), ou faire disparaître une dimension en l'agrégeant. Une fonction d'agrégation (somme, moyenne…) indique comment calculer le niveau supérieur.</p>
+  <p>roll-up(Logements) avec SUM : on additionne les trois appartements pour chaque année.</p>
+  <div class="table-wrap"><table>
+    <tr><th>Tous logements</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+    <tr><td>2021</td><td class="num">43755</td><td class="num">13000</td><td class="num">15600</td></tr>
+    <tr><td>2022</td><td class="num">44150</td><td class="num">13520</td><td class="num">17100</td></tr>
+    <tr><td>2023</td><td class="num">43950</td><td class="num">14550</td><td class="num">17400</td></tr>
+  </table></div>
+  <p class="note-red">À l'examen, posez une addition au brouillon pour chaque case : Eau 2022 = 4500 + 5800 + 6800 = 17100.</p>
+  <pre><code>SELECT annee, SUM(electricite), SUM(gaz), SUM(eau)
+FROM consommations
+GROUP BY annee;</code></pre>
+
+  <h2 id="drilldown">Drill-down (forage vers le bas)</h2>
+  <p><strong>Détailler selon la hiérarchie</strong> : passer à un niveau plus fin (Année → Semestre, Mois → Semaine), ou ajouter une dimension. C'est l'opération <strong>réciproque du roll-up</strong>.</p>
+  <p>Sur le sujet 2023-24, on propose de découper chaque année en semestres S1 et S2 : il faut <strong>inventer</strong> des valeurs dont la somme redonne l'année (ex. Eau appart. 1 en 2023 = 2000 en S1 + 2550 en S2 = 4550).</p>
+  <pre><code>SELECT annee, trimestre, SUM(quantite) AS total
+FROM Ventes
+GROUP BY annee, trimestre;</code></pre>
+
+  <h2 id="slice">Slice et Dice</h2>
+  <p><strong>Slice</strong> : sélectionner <strong>une seule valeur d'une dimension</strong> pour obtenir une tranche ; le cube perd une dimension.</p>
+  <pre><code>SELECT piece, region, SUM(quantite) AS total
+FROM Ventes
+WHERE annee = 2023              -- une seule dimension fixée
+GROUP BY piece, region;</code></pre>
+  <p><strong>Dice</strong> : sélection <strong>sur plusieurs dimensions</strong> (valeurs ou intervalles) pour obtenir un sous-cube. Filtrage croisé plus puissant que Slice.</p>
+  <pre><code>SELECT piece, region, annee, SUM(quantite) AS total
+FROM Ventes
+WHERE annee IN (2022, 2023)
+  AND region IN ('Nord', 'Sud')
+  AND piece IN ('Piece A', 'Piece B')
+GROUP BY piece, region, annee;</code></pre>
+  <p>Exemple 2023-24 : Dice (Logements = Appart. 1) et (Énergies = Eau) et (Année = 2023) donne <strong>une seule cellule : 4550</strong>.</p>
+
+  <h2 id="sql">SQL : ROLLUP <a class="tombe" href="../examens/2024-2025.html#ex3">tombé en 2024-25 et 2025-26</a></h2>
+  <p>Oracle prend en charge l'analytique depuis la version 8.1.5 avec <code>ROLLUP</code> et <code>CUBE</code>, de simples extensions de <code>GROUP BY</code>.</p>
+  <p><strong>ROLLUP</strong> calcule plusieurs niveaux de sous-totaux sur une liste <strong>ordonnée</strong> de colonnes, puis un <strong>total général</strong>. Il commence par le <code>GROUP BY</code> normal, puis enlève les colonnes <strong>une à une de droite à gauche</strong>.</p>
+  <pre><code>SELECT time, region, department, SUM(profit)
+FROM sales
+GROUP BY ROLLUP(time, region, department);
+-- regroupements : (time, region, department), (time, region), (time), ()</code></pre>
+  <p>ROLLUP sur n colonnes donne <strong>n + 1</strong> regroupements. Sans ROLLUP, il faudrait n + 1 <code>SELECT</code> reliés par <code>UNION ALL</code>, avec <code>NULL</code> à la place des colonnes agrégées :</p>
+  <pre><code>SELECT time, region, department, SUM(profit) FROM sales GROUP BY time, region, department
+UNION ALL
+SELECT time, region, NULL, SUM(profit) FROM sales GROUP BY time, region
+UNION ALL
+SELECT time, NULL, NULL, SUM(profit) FROM sales GROUP BY time
+UNION ALL
+SELECT NULL, NULL, NULL, SUM(profit) FROM sales;</code></pre>
+  <p>Deux inconvénients de l'UNION : la syntaxe est complexe, et surtout chaque SELECT relit la table, alors que ROLLUP fait tout <strong>en un seul accès</strong>. Un ROLLUP sur 4 colonnes remplace 5 SELECT : 80 % d'accès en moins.</p>
+  <p>Exemple avec ventes(region, annee, montant) : Nord 2022 = 100, Nord 2023 = 150, Sud 2022 = 80, Sud 2023 = 120.</p>
+  <div class="table-wrap"><table>
+    <tr><th colspan="3">GROUP BY ROLLUP(region, annee)</th></tr>
+    <tr><th>region</th><th>annee</th><th class="num">total</th></tr>
+    <tr><td>Nord</td><td>2022</td><td class="num">100</td></tr>
+    <tr><td>Nord</td><td>2023</td><td class="num">150</td></tr>
+    <tr class="total"><td>Nord</td><td>NULL</td><td class="num">250</td></tr>
+    <tr><td>Sud</td><td>2022</td><td class="num">80</td></tr>
+    <tr><td>Sud</td><td>2023</td><td class="num">120</td></tr>
+    <tr class="total"><td>Sud</td><td>NULL</td><td class="num">200</td></tr>
+    <tr class="total"><td>NULL</td><td>NULL</td><td class="num">450</td></tr>
+  </table></div>
+  <p>Les totaux par année toutes régions confondues <strong>n'apparaissent pas</strong> : il faut <code>CUBE</code> ou <code>ROLLUP(annee, region)</code>.</p>
+
+  <h2 id="sql-cube">SQL : CUBE</h2>
+  <p><strong>CUBE</strong> calcule les sous-totaux pour <strong>toutes les combinaisons possibles</strong> des colonnes : 2<sup>n</sup> regroupements (8 pour 3 colonnes). Sans CUBE, il faudrait 2<sup>n</sup> SELECT reliés par UNION ALL. C'est l'outil des rapports croisés.</p>
+  <div class="table-wrap"><table>
+    <tr><th colspan="3">GROUP BY CUBE(region, annee)</th></tr>
+    <tr><th>region</th><th>annee</th><th class="num">total</th></tr>
+    <tr><td>Nord</td><td>2022</td><td class="num">100</td></tr>
+    <tr><td>Nord</td><td>2023</td><td class="num">150</td></tr>
+    <tr class="total"><td>Nord</td><td>NULL</td><td class="num">250</td></tr>
+    <tr><td>Sud</td><td>2022</td><td class="num">80</td></tr>
+    <tr><td>Sud</td><td>2023</td><td class="num">120</td></tr>
+    <tr class="total"><td>Sud</td><td>NULL</td><td class="num">200</td></tr>
+    <tr class="total"><td>NULL</td><td>2022</td><td class="num">180</td></tr>
+    <tr class="total"><td>NULL</td><td>2023</td><td class="num">270</td></tr>
+    <tr class="total"><td>NULL</td><td>NULL</td><td class="num">450</td></tr>
+  </table></div>
+  <p>Par rapport au ROLLUP, CUBE ajoute les lignes <code>(NULL, annee)</code> : les totaux par année.</p>
+
+  <h2 id="sql-gs">SQL : GROUPING SETS</h2>
+  <p><strong>GROUPING SETS</strong> définit <strong>explicitement</strong> les regroupements voulus, rien de plus. Chaque ensemble entre parenthèses est un regroupement ; <code>()</code> est le total général.</p>
+  <pre><code>SELECT region, produit, SUM(montant) AS total
+FROM ventes
+GROUP BY GROUPING SETS (
+    (region, produit),
+    (region),
+    ()
+);</code></pre>
+  <div class="table-wrap"><table>
+    <tr><th>Fonction</th><th>Type d'agrégation</th><th>Regroupements générés</th></tr>
+    <tr><td><code>ROLLUP(a, b)</code></td><td>Hiérarchique</td><td>(a, b), (a), ()</td></tr>
+    <tr><td><code>CUBE(a, b)</code></td><td>Multidimensionnelle</td><td>(a, b), (a), (b), ()</td></tr>
+    <tr><td><code>GROUPING SETS(…)</code></td><td>Personnalisée</td><td>Uniquement ceux demandés</td></tr>
+  </table></div>
+  <div class="box tip"><div class="box-title">Équivalences à savoir écrire</div>
+    <pre><code>ROLLUP(a, b)    =  GROUPING SETS ((a, b), (a), ())
+CUBE(a, b)      =  GROUPING SETS ((a, b), (a), (b), ())
+ROLLUP(a, b, c) =  GROUPING SETS ((a, b, c), (a, b), (a), ())</code></pre>
+  </div>
+  <p>Complément utile : la fonction <code>GROUPING(col)</code> vaut 1 quand le <code>NULL</code> d'une ligne vient d'un sous-total et 0 sinon. Elle permet de distinguer un vrai NULL d'un sous-total.</p>
+  <figure class="memo" data-memo="rollup"></figure>
+
+  <h2 id="analyse">Traduire un besoin en SQL</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Besoin de l'analyste</th><th>SQL</th><th>Opération</th></tr>
+    <tr><td>Total par produit</td><td><code>GROUP BY produit</code></td><td>Vue 1D</td></tr>
+    <tr><td>Par produit et région</td><td><code>GROUP BY produit, region</code></td><td>Cube 2D</td></tr>
+    <tr><td>Total par année et total général</td><td><code>GROUP BY ROLLUP(annee)</code></td><td>Roll-up</td></tr>
+    <tr><td>Détail par mois, par année</td><td><code>GROUP BY annee, mois</code></td><td>Drill-down</td></tr>
+    <tr><td>Régions Nord et Sud seulement</td><td><code>WHERE region IN ('Nord','Sud')</code></td><td>Dice</td></tr>
+    <tr><td>Année 2023 seulement</td><td><code>WHERE annee = 2023</code></td><td>Slice</td></tr>
+  </table></div>
+
+  <div class="page-nav"><a href="etl.html">Alimentation (ETL)</a><a href="../methodes.html">Méthodes d'exercices</a></div>
+</main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/memo.js"></script>
+</body>
+</html>

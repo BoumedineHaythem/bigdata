@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sujet : Allo jibli — Révision Big Data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="ex-resto">
+<main>
+  <h1>Sujet : chaîne de restauration « Allo jibli »</h1>
+  <p class="lead">Ancien sujet M2 WIC, année non indiquée, durée 1 h, 19,5 points selon le barème des questions. Même structure que le <a href="sujet-laitiers.html">sujet produits laitiers</a> : un seul entrepôt, de la question de cours jusqu'au modèle relationnel et à l'ETL.</p>
+  <p><span class="official">Corrigé officiel</span> : réponse du corrigé de l'enseignant. <span class="proposed">Corrigé proposé</span> : le corrigé renvoie au cours (« voir le cours »), la réponse est rédigée d'après le cours.</p>
+  <div class="toolbar" data-corr-tools></div>
+
+  <h2 id="enonce">L'énoncé</h2>
+  <p>Une chaîne de restauration (qui gère plusieurs restaurants au niveau national) qui s'appelle « Allo jibli » souhaite mettre en place un système d'information décisionnel sous la forme d'un entrepôt de données. L'objectif est de mesurer les ventes grâce aux quantités vendues et aux bénéfices, en fonction des ventes réalisées par jour, dans un restaurant donné, pour un aliment donné (Kebab, Pizza, etc.). Les ventes sont renseignées selon une période qui se décline en mois, en trimestre et en année. Un restaurant est renseigné par une enseigne, une adresse (rue, code postal et ville), une wilaya et une région (ouest, centre…).</p>
+
+  <h2 id="faits">Faits, dimensions, schémas <span class="pts">7,5 pts</span></h2>
+
+  <div class="q"><p class="q-text">1. C'est quoi une table de faits et une table de dimension ? (2 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <ul>
+        <li><strong>Table de faits</strong> : la table centrale du schéma. Elle contient les <strong>mesures</strong> (valeurs numériques qu'on analyse) et les <strong>clés étrangères</strong> vers chaque dimension. Table volumineuse.</li>
+        <li><strong>Table de dimension</strong> : un axe d'analyse (qui, quoi, où, quand). Elle a une clé primaire et des attributs descriptifs, souvent organisés en hiérarchie. Table peu volumineuse.</li>
+      </ul>
+      <p>Voir <a href="../cours/modelisation.html">Modélisation</a>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Quel est le fait et quelles sont les dimensions à définir dans cette étude ? (2 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Fait : <strong>VENTES</strong>. Dimensions : <strong>Restaurant, Aliment et Temps</strong> (« par jour, dans un restaurant donné, pour un aliment donné »).</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Quelles sont les mesures pouvant être conçues dans cette étude ? (2 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>Quantités vendues et bénéfices</strong>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">4. Quels sont les différents types de schémas utilisés pour concevoir un entrepôt de données (avec une brève définition de chacun) ? (1,5 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <ul>
+        <li><strong>Étoile</strong> : une table de faits au centre reliée directement à des tables de dimensions.</li>
+        <li><strong>Flocon</strong> : une étoile dont certaines dimensions sont normalisées (décomposées selon leur hiérarchie).</li>
+        <li><strong>Constellation</strong> : plusieurs tables de faits partagent des tables de dimensions.</li>
+      </ul>
+    </div></details></div>
+
+  <h2 id="etoile">Schéma et hiérarchie <span class="pts">4 pts</span></h2>
+
+  <div class="q"><p class="q-text">5. Construisez le schéma de l'entrepôt de données associé à cette entreprise. (2 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <pre><code>ALIMENT    (<u>Numéro_A</u>, Nom_A, Quantité_en_stock)
+RESTAURANT (<u>Numéro_R</u>, enseigne, adresse, wilaya, région)
+TEMPS      (<u>ID_Temps</u>, Jour, Mois, Année)
+VENTES     (#Numéro_A, #Numéro_R, #ID_Temps, Quantités_vendues, Bénéfices)</code></pre>
+      <p>Comme dans le sujet produits laitiers, le corrigé recopie « Quantité en stock » dans TEMPS par erreur. Vous pouvez ajouter le trimestre dans TEMPS : l'énoncé le cite.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">6. Donnez un exemple d'une hiérarchie que nous pouvons avoir dans cette étude. (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>Jour → Mois → Année</strong>. Autre exemple : Restaurant → Ville → Wilaya → Région.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">7. Modifiez ce schéma pour représenter explicitement cette hiérarchie. (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <pre><code>TEMPS (<u>ID_Temps</u>, Jour, #ID_Mois)
+MOIS  (<u>ID_Mois</u>, Mois, #ID_Année)
+ANNEE (<u>ID_Année</u>, Année)</code></pre>
+      <p>Le corrigé dessine les trois tables sans les clés étrangères (#ID_Mois, #ID_Année) : ajoutez-les, ce sont elles qui relient les niveaux. Le schéma devient un flocon.</p>
+    </div></details></div>
+
+  <h2 id="constellation">Un second fait <span class="pts">5,5 pts</span></h2>
+
+  <div class="q" id="q8"><p class="q-text">8. Comment s'appelle un schéma d'entrepôt de données contenant au moins deux faits ? (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <p><strong>Schéma en constellation</strong> (galaxy schema). Attention : le corrigé du <a href="sujet-laitiers.html#constellation">sujet produits laitiers</a> répond « flocon » à la même question, c'est une erreur.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">9. Nous voulons mesurer le nombre de commandes, donné par jour et par restaurant. Donnez le nouveau schéma d'entrepôt de données avec ce nouveau fait. (2 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <pre><code>COMMANDES  (#Numéro_R, #ID_Temps, Nombre_de_commandes)
+RESTAURANT (<u>Numéro_R</u>, enseigne, adresse, wilaya, région)
+TEMPS      (<u>ID_Temps</u>, Jour, Mois, Année)</code></pre>
+      <p>COMMANDES partage RESTAURANT et TEMPS avec VENTES (qui garde aussi ALIMENT) : c'est une constellation. COMMANDES n'a pas de lien vers ALIMENT, car le nombre de commandes est donné seulement par jour et par restaurant.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">10. Donnez le modèle relationnel associé à ce nouveau schéma. (2,5 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <pre><code>Restaurant (<u>Numéro_R</u>, enseigne, adresse, wilaya, région)
+Temps      (<u>ID_Temps</u>, Jour)
+Mois       (<u>ID_Mois</u>, Mois)
+Année      (<u>ID_Année</u>, Année)
+Aliment    (<u>Numéro_A</u>, Nom_A, Quantité_en_stock)
+Ventes     (Numéro_A, Numéro_R, ID_Temps, Quantités_vendues, Bénéfices)
+Commandes  (Numéro_R, ID_Temps, Nombre_de_commandes)</code></pre>
+      <p>Pour une version complète, marquez les clés : Temps (<u>ID_Temps</u>, Jour, #ID_Mois), Mois (<u>ID_Mois</u>, Mois, #ID_Année), et dans les faits, la clé primaire composée des clés étrangères : Ventes (<u>#Numéro_A, #Numéro_R, #ID_Temps</u>, …).</p>
+    </div></details></div>
+
+  <h2 id="etl">Alimentation (ETL) <span class="pts">2,5 pts</span></h2>
+
+  <div class="q"><p class="q-text">11. Comment s'appelle le processus permettant d'alimenter l'entrepôt de données ? (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <p>L'<strong>ETL</strong> : Extraction, Transformation, Chargement (Extract, Transform, Load). Voir <a href="../cours/etl.html">ETL</a>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">12. Donnez un exemple d'un outil ou application pouvant être utilisé dans chaque étape de ce processus. (1,5 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <ul>
+        <li>Extraction : <strong>sqlldr</strong></li>
+        <li>Transformation : <strong>fonctions SQL</strong></li>
+        <li>Chargement : <strong>DB-Link</strong></li>
+      </ul>
+      <p>Dans le cours, SQL*Loader (<code>sqlldr</code>) est rangé au chargement, et dblink sert à l'extraction comme au chargement. Une réponse sans risque : extraction = dblink ou SPOOL, transformation = fonctions SQL (DECODE, UPDATE) ou PL/SQL, chargement = SQL*Loader. Voir <a href="../cours/etl.html#oracle">les outils Oracle</a>.</p>
+    </div></details></div>
+
+  <div class="page-nav"><a href="sujet-laitiers.html">Sujet : produits laitiers</a><a href="2023-2024.html">Examen 2023-2024</a></div>
+</main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

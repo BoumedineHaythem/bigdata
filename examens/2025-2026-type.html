@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen type 2025-2026 — Révision Big Data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="ex-2025">
+<main>
+  <h1>Examen type 2025-2026</h1>
+  <p class="lead">M2 WIC, durée 2 h, 20 points en cinq exercices. C'est le sujet le plus récent, et le plus proche de ce qui vous attend : il couvre tout le programme, SQL analytique compris.</p>
+  <p><span class="official">Corrigé officiel</span> : réponse du corrigé de l'enseignant. <span class="proposed">Corrigé proposé</span> : le corrigé ne donnait pas le détail.</p>
+  <div class="toolbar" data-corr-tools></div>
+
+  <h2 id="ex1">Exercice 1 : concepts fondamentaux <span class="pts">4 pts</span></h2>
+  <p>Répondez brièvement et précisément. 1 point par bonne réponse.</p>
+
+  <div class="q"><p class="q-text">1. Donnez deux différences entre Big Data et bases de données traditionnelles.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <div class="table-wrap"><table>
+        <tr><th>Bases de données traditionnelles</th><th>Big Data</th></tr>
+        <tr><td>Données structurées</td><td>Données structurées, semi-structurées et non structurées</td></tr>
+        <tr><td>Volumes modérés</td><td>Volumes massifs (To, Po)</td></tr>
+        <tr><td>Scalabilité verticale</td><td>Scalabilité horizontale</td></tr>
+        <tr><td>Transactions ACID</td><td>Tolérance à l'éventuelle incohérence</td></tr>
+      </table></div>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Donnez 2 caractéristiques du Big Data autres que Volume et Vélocité, et expliquez brièvement chacune.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <ul><li><strong>Variété</strong> : diversité des formats (texte, image, vidéo, logs, capteurs…).</li>
+      <li><strong>Véracité</strong> : fiabilité et qualité des données.</li>
+      <li><strong>Valeur</strong> : capacité à extraire des connaissances utiles.</li>
+      <li><strong>Variabilité</strong> : fluctuations de structure ou de fréquence des données.</li></ul>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Expliquez pourquoi les bases NoSQL sont souvent privilégiées dans les systèmes Big Data.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <ul><li>Scalabilité horizontale</li><li>Flexibilité du schéma</li><li>Tolérance aux pannes</li><li>Meilleure gestion des données non structurées</li></ul>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">4. Donnez deux différences entre HDFS et un système de fichiers classique.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <div class="table-wrap"><table>
+        <tr><th>HDFS</th><th>Système classique</th></tr>
+        <tr><td>Distribué</td><td>Centralisé</td></tr>
+        <tr><td>Tolérance aux pannes</td><td>Peu tolérant</td></tr>
+        <tr><td>Optimisé pour gros fichiers</td><td>Optimisé pour petits fichiers</td></tr>
+        <tr><td>Accès séquentiel</td><td>Accès aléatoire</td></tr>
+      </table></div>
+    </div></details></div>
+
+  <h2 id="ex2">Exercice 2 : questions à choix multiples <span class="pts">3 pts</span></h2>
+  <p>Pour chaque question, une ou plusieurs réponses peuvent être correctes. <strong>Il y a 12 bonnes réponses ; il ne faut pas en choisir plus.</strong> 0,25 point par bonne réponse. Cochez directement ici puis vérifiez.</p>
+  <div id="qcm"></div>
+  <div class="toolbar"><button class="btn red" type="button" id="qcm-check">Corriger mes réponses</button><span id="qcm-score" class="score-big" aria-live="polite"></span></div>
+
+  <h2 id="ex3">Exercice 3 : Hadoop et HDFS <span class="pts">5 pts</span></h2>
+  <p>Un cluster Hadoop : 1 NameNode, 1 Secondary NameNode, 5 DataNodes, taille de bloc 64 Mo, facteur de réplication 3. Un fichier <code>data.log</code> de 410 Mo est stocké sur ce cluster. 1 point par bonne réponse.</p>
+
+  <div class="q"><p class="q-text">1. Combien de blocs seront créés pour ce fichier ? Justifiez.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>410 / 64 ≈ 6,4, donc <strong>7 blocs</strong> (on arrondit au supérieur : le reste a besoin d'un bloc).</p>
+      <p>Pour aller plus loin : avec la réplication 3, 21 copies de blocs et 1230 Mo occupés sur le cluster.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Donnez la taille de chaque bloc.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>6 blocs de 64 Mo et 1 bloc de 26 Mo</strong> (6 × 64 = 384 ; 410 − 384 = 26).</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Expliquez le rôle du Secondary NameNode.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <ul><li>Assure la haute disponibilité.</li><li>Prend le relais en cas de panne du NameNode actif.</li><li>Synchronisation continue des métadonnées.</li></ul>
+      <p>Voir la <a href="../cours/hadoop.html#hdfs">note sur le Secondary NameNode</a> dans le cours.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">4. Décrivez les étapes principales de lecture d'un fichier HDFS par un client.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <ol><li>Le client interroge le NameNode.</li><li>Le NameNode retourne les localisations des blocs.</li><li>Le client lit directement les blocs depuis les DataNodes.</li><li>Reconstruction du fichier côté client.</li></ol>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">5. Expliquez ce qui se passe lorsqu'un DataNode tombe en panne.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <ol><li>Détection par heartbeat.</li><li>Réplication automatique des blocs manquants.</li><li>Mise à jour des métadonnées.</li></ol>
+    </div></details></div>
+
+  <h2 id="ex4">Exercice 4 : entrepôt de données et OLAP <span class="pts">4 pts</span></h2>
+  <p>Une entreprise souhaite analyser ses ventes de produits. Chaque vente est caractérisée par : le produit vendu, le client, la date de vente, la quantité vendue, le montant total de la vente.</p>
+
+  <div class="q"><p class="q-text">1. Identifiez la table des faits (0,5 pt), les mesures (0,5 pt) et les dimensions (0,5 pt).</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <div class="table-wrap"><table>
+        <tr><th>Table des faits</th><th>Mesures</th><th>Dimensions</th></tr>
+        <tr><td>VENTES</td><td>Quantité vendue, Montant de la vente</td><td>Produit, Client, Temps</td></tr>
+      </table></div>
+      <p>Astuce : les nombres qu'on additionne sont les mesures ; les « qui, quoi, quand » sont les dimensions.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Proposez un schéma conceptuel adapté (étoile) (0,5 pt), puis une extension pour avoir un schéma en flocon (0,5 pt).</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>Étoile</strong> :</p>
+      <pre><code>CLIENT  (<u>Id_C</u>, Prénom, CP, Ville, Pays)
+PRODUIT (<u>Id_P</u>, Libellé, Prix, QtéEnStock)
+TEMPS   (<u>Jour</u>, Mois, Année)
+VENTES  (#Id_C, #Id_P, #Jour, Qté_Vendue, Montant)</code></pre>
+      <p><strong>Flocon</strong> : on fait une extension du côté du client, la ville sort de CLIENT.</p>
+      <pre><code>VILLE   (<u>CP</u>, Ville, Pays)
+CLIENT  (<u>Id_C</u>, Prénom, #CP)
+VENTES  (#Id_C, #Id_P, #Jour, Qté_Vendue, Montant)</code></pre>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Donnez un exemple de cube OLAP associé (3 dimensions + mesures). (1,5 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <div class="table-wrap"><table>
+        <tr><th>Produit</th><th>Client</th><th>Temps</th><th class="num">Quantité vendue</th><th class="num">Montant</th></tr>
+        <tr><td>P1</td><td>C1</td><td>Janvier</td><td class="num">10</td><td class="num">1000</td></tr>
+        <tr><td>P1</td><td>C2</td><td>Janvier</td><td class="num">5</td><td class="num">500</td></tr>
+        <tr><td>P2</td><td>C1</td><td>Janvier</td><td class="num">8</td><td class="num">800</td></tr>
+        <tr><td>P2</td><td>C2</td><td>Février</td><td class="num">12</td><td class="num">1200</td></tr>
+        <tr><td>P1</td><td>C1</td><td>Février</td><td class="num">7</td><td class="num">700</td></tr>
+      </table></div>
+      <p>Chaque ligne est une cellule du cube (Produit × Client × Temps) qui contient les deux mesures.</p>
+    </div></details></div>
+
+  <h2 id="ex5">Exercice 5 : SQL analytique et OLAP <span class="pts">4 pts</span></h2>
+
+  <div class="q"><p class="q-text">1. Donnez une requête SQL utilisant GROUPING SETS équivalente à la requête suivante (2 pts) :</p>
+    <pre><code>SELECT year, category, SUM(amount)
+FROM sales
+GROUP BY ROLLUP (year, category);</code></pre>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <pre><code>SELECT year, category, SUM(amount)
+FROM sales
+GROUP BY GROUPING SETS (
+    (year, category),
+    (year),
+    ()
+);</code></pre>
+      <p>ROLLUP retire les colonnes de droite à gauche : (year, category), puis (year), puis le total général ().</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Soit la table <code>orders(order_id, customer, region, amount)</code>. Donnez le résultat de la requête (2 pts).</p>
+    <div class="table-wrap"><table>
+      <tr><th>order_id</th><th>customer</th><th>region</th><th class="num">amount</th></tr>
+      <tr><td>1</td><td>A</td><td>North</td><td class="num">100</td></tr>
+      <tr><td>2</td><td>B</td><td>North</td><td class="num">200</td></tr>
+      <tr><td>3</td><td>A</td><td>South</td><td class="num">150</td></tr>
+      <tr><td>4</td><td>B</td><td>South</td><td class="num">300</td></tr>
+    </table></div>
+    <pre><code>SELECT region, customer, SUM(amount)
+FROM orders
+GROUP BY CUBE(region, customer)
+ORDER BY region, customer;</code></pre>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <div class="table-wrap"><table>
+        <tr><th>region</th><th>customer</th><th class="num">SUM(amount)</th></tr>
+        <tr><td>North</td><td>A</td><td class="num">100</td></tr>
+        <tr><td>North</td><td>B</td><td class="num">200</td></tr>
+        <tr class="total"><td>North</td><td>NULL</td><td class="num">300</td></tr>
+        <tr><td>South</td><td>A</td><td class="num">150</td></tr>
+        <tr><td>South</td><td>B</td><td class="num">300</td></tr>
+        <tr class="total"><td>South</td><td>NULL</td><td class="num">450</td></tr>
+        <tr class="total"><td>NULL</td><td>A</td><td class="num">250</td></tr>
+        <tr class="total"><td>NULL</td><td>B</td><td class="num">500</td></tr>
+        <tr class="total"><td>NULL</td><td>NULL</td><td class="num">750</td></tr>
+      </table></div>
+      <p>CUBE(region, customer) donne 2² = 4 regroupements : (region, customer), (region), (customer) et (). Avec <code>ORDER BY</code>, Oracle place les NULL en dernier dans chaque groupe.</p>
+    </div></details></div>
+
+  <div class="page-nav"><a href="2024-2025-ratt.html">Rattrapage 2024-2025</a><a href="../quiz.html">Quiz</a></div>
+</main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  var Q = [
+    ["Le Big Data se caractérise par :", ["Le Volume", "La Vélocité", "La Variété", "La Centralisation"], [0, 1, 2]],
+    ["HDFS permet principalement :", ["Le stockage distribué des données", "La gestion des transactions ACID", "La tolérance aux pannes", "L'exécution de requêtes SQL"], [0, 2]],
+    ["Les bases de données NoSQL :", ["Utilisent toujours un schéma rigide", "Sont adaptées aux données massives", "Favorisent la scalabilité horizontale", "Remplacent totalement les bases relationnelles"], [1, 2]],
+    ["Dans un entrepôt de données :", ["Une table de faits contient des mesures", "Une dimension représente un axe d'analyse", "Les données sont orientées transaction", "L'analyse est décisionnelle"], [0, 1, 3]],
+    ["Les opérations OLAP incluent :", ["Interval", "Drill-down", "Insert", "Roll-up"], [1, 3]]
+  ];
+  var L = "ABCD";
+  var box = document.getElementById("qcm");
+  box.innerHTML = Q.map(function (q, i) {
+    return '<div class="qcard" data-i="' + i + '"><p class="qtitle">' + (i + 1) + ". " + q[0] + "</p>" +
+      q[1].map(function (o, j) {
+        return '<label class="opt"><input type="checkbox" value="' + j + '"><span>' + L[j] + ". " + o + "</span></label>";
+      }).join("") + "</div>";
+  }).join("");
+  document.getElementById("qcm-check").addEventListener("click", function () {
+    var good = 0, chosen = 0;
+    box.querySelectorAll(".qcard").forEach(function (card) {
+      var q = Q[+card.getAttribute("data-i")];
+      card.querySelectorAll(".opt").forEach(function (lab) {
+        var inp = lab.querySelector("input"), j = +inp.value, ok = q[2].indexOf(j) !== -1;
+        lab.classList.remove("right", "wrong", "missed");
+        if (inp.checked) { chosen++; if (ok) { good++; lab.classList.add("right"); } else lab.classList.add("wrong"); }
+        else if (ok) lab.classList.add("missed");
+      });
+    });
+    var msg = good + " / 12 bonnes réponses, soit " + String(good * 0.25).replace(".", ",") + " / 3";
+    if (chosen > 12) msg += " (vous en avez coché " + chosen + ", plus que les 12 annoncées)";
+    document.getElementById("qcm-score").textContent = msg;
+  });
+})();
+</script>
+</body>
+</html>

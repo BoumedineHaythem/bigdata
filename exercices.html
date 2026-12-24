@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercices corrigés — Révision Big Data</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="" data-page="exercices" data-track>
+<main>
+  <h1>Exercices corrigés</h1>
+  <p class="lead">Des sujets nouveaux, écrits dans le style de l'examen, avec d'autres chiffres pour vérifier que vous savez refaire la méthode. Le barème est indicatif. Ces corrigés sont rédigés d'après le cours, ce ne sont pas des corrigés de l'enseignant.</p>
+  <div class="toolbar" data-corr-tools></div>
+
+  <h2 id="e1">Exercice 1 : HDFS <span class="pts">5 pts</span></h2>
+  <p>Un cluster Hadoop comprend 1 NameNode, 1 Secondary NameNode et 4 DataNodes (DN1 à DN4). Taille de bloc : 128 Mo. Facteur de réplication : 3. On stocke le fichier <code>ventes.csv</code> de 500 Mo.</p>
+  <div class="q"><p class="q-text">1. Combien de blocs ? Justifiez, et donnez la taille de chacun. <span class="note-red">(1 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <p>500 / 128 ≈ 3,9, donc <strong>4 blocs</strong>. 3 × 128 = 384 ; 500 − 384 = 116. Blocs A, B, C de 128 Mo et D de 116 Mo.</p></div></details></div>
+  <div class="q"><p class="q-text">2. Combien de copies de blocs et quel espace disque total ? <span class="note-red">(1 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <p>4 × 3 = <strong>12 copies de blocs</strong>. Espace : 500 × 3 = <strong>1500 Mo</strong>.</p></div></details></div>
+  <div class="q"><p class="q-text">3. Proposez une répartition des répliques sur les 4 DataNodes. <span class="note-red">(1 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <div class="table-wrap"><table>
+        <tr><th>Bloc</th><th>Répliques</th></tr>
+        <tr><td>A (128 Mo)</td><td>DN1, DN2, DN3</td></tr>
+        <tr><td>B (128 Mo)</td><td>DN2, DN3, DN4</td></tr>
+        <tr><td>C (128 Mo)</td><td>DN3, DN4, DN1</td></tr>
+        <tr><td>D (116 Mo)</td><td>DN4, DN1, DN2</td></tr>
+      </table></div>
+      <p>Chaque DataNode porte 3 blocs, jamais deux copies du même bloc. Cette table est enregistrée par le NameNode et sauvegardée par le Secondary NameNode.</p></div></details></div>
+  <div class="q"><p class="q-text">4. DN3 tombe en panne. Que se passe-t-il ? Le fichier est-il toujours lisible ? <span class="note-red">(1 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <p>Le NameNode ne reçoit plus le heartbeat de DN3 et le déclare mort. A, B et C n'ont plus que 2 copies : le NameNode ordonne leur re-réplication (A vers DN4, B vers DN1, C vers DN2), puis met à jour ses métadonnées. Le fichier reste lisible pendant tout ce temps, car chaque bloc a encore au moins 2 copies.</p></div></details></div>
+  <div class="q"><p class="q-text">5. Un client lit ventes.csv. Décrivez les étapes. <span class="note-red">(1 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <ol><li>Le client demande au NameNode les emplacements des blocs de ventes.csv.</li><li>Le NameNode renvoie A, B, C, D et les DataNodes qui portent chacun.</li><li>Le client lit chaque bloc directement sur un DataNode (le plus proche).</li><li>Il assemble A, B, C, D dans l'ordre pour reconstruire le fichier.</li></ol></div></details></div>
+
+  <h2 id="e2">Exercice 2 : modélisation d'une agence de location <span class="pts">6 pts</span></h2>
+  <p>Une société de location de voitures a plusieurs agences, chacune dans une ville. Chaque voiture a un modèle, et chaque modèle une marque. On veut analyser le <strong>montant</strong> et le <strong>nombre de jours</strong> des locations, par voiture, par client, par agence et par date, avec tous les sous-totaux possibles. La société veut aussi suivre le coût des entretiens de chaque voiture, par date.</p>
+  <div class="q"><p class="q-text">1. Donnez le fait, les mesures et les dimensions. <span class="note-red">(1,5 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <p><strong>Fait</strong> : LOCATIONS. <strong>Mesures</strong> : montant, nb_jours. <strong>Dimensions</strong> : Voiture, Client, Agence, Temps.</p></div></details></div>
+  <div class="q"><p class="q-text">2. Donnez le schéma en étoile sous forme relationnelle. <span class="note-red">(1,5 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <pre><code>VOITURE   (<u>id_voiture</u>, immatriculation, modèle, marque)
+CLIENT    (<u>id_client</u>, nom, prénom, ville_client)
+AGENCE    (<u>id_agence</u>, nom_agence, ville, région)
+TEMPS     (<u>id_date</u>, jour, mois, trimestre, année)
+LOCATIONS (<u>#id_voiture, #id_client, #id_agence, #id_date</u>, montant, nb_jours)</code></pre></div></details></div>
+  <div class="q"><p class="q-text">3. Donnez deux hiérarchies. <span class="note-red">(1 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <p>Voiture → Modèle → Marque. Agence → Ville → Région. (Temps : jour → mois → trimestre → année.)</p></div></details></div>
+  <div class="q"><p class="q-text">4. Transformez en flocon. <span class="note-red">(1 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <pre><code>MARQUE  (<u>id_marque</u>, nom_marque)
+MODELE  (<u>id_modele</u>, nom_modele, #id_marque)
+VOITURE (<u>id_voiture</u>, immatriculation, #id_modele)
+VILLE   (<u>id_ville</u>, nom_ville, région)
+AGENCE  (<u>id_agence</u>, nom_agence, #id_ville)</code></pre>
+      <p>CLIENT, TEMPS et LOCATIONS ne changent pas.</p></div></details></div>
+  <div class="q"><p class="q-text">5. Avec le suivi des entretiens, quel type de schéma obtient-on ? <span class="note-red">(1 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <p>Une deuxième table de faits <code>ENTRETIENS (<u>#id_voiture, #id_date</u>, coût)</code> qui <strong>partage</strong> les dimensions VOITURE et TEMPS avec LOCATIONS : c'est un <strong>schéma en constellation</strong>.</p></div></details></div>
+
+  <h2 id="e3">Exercice 3 : opérations sur un cube <span class="pts">5 pts</span></h2>
+  <p>Cube des ventes (en unités), dimensions Produit, Ville, Année :</p>
+  <div class="cols">
+    <div class="table-wrap"><table><tr><th>2023</th><th class="num">Oran</th><th class="num">Alger</th></tr>
+      <tr><td>P1</td><td class="num">20</td><td class="num">30</td></tr><tr><td>P2</td><td class="num">10</td><td class="num">40</td></tr></table></div>
+    <div class="table-wrap"><table><tr><th>2024</th><th class="num">Oran</th><th class="num">Alger</th></tr>
+      <tr><td>P1</td><td class="num">25</td><td class="num">35</td></tr><tr><td>P2</td><td class="num">15</td><td class="num">45</td></tr></table></div>
+  </div>
+  <div class="q"><p class="q-text">1. Faites un slice (Année = 2024). <span class="note-red">(0,5 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><p>La tranche 2024 : P1 Oran 25, P1 Alger 35, P2 Oran 15, P2 Alger 45. Il reste deux dimensions (Produit × Ville).</p></div></details></div>
+  <div class="q"><p class="q-text">2. Faites un dice (Produit = P1) et (Ville = Alger). <span class="note-red">(0,5 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><p>Il reste la dimension Année : 2023 → 30, 2024 → 35.</p></div></details></div>
+  <div class="q"><p class="q-text">3. Faites un roll-up (Ville) avec SUM. <span class="note-red">(1 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <div class="table-wrap"><table><tr><th>Toutes villes</th><th class="num">2023</th><th class="num">2024</th></tr>
+        <tr><td>P1</td><td class="num">50</td><td class="num">60</td></tr><tr><td>P2</td><td class="num">50</td><td class="num">60</td></tr></table></div>
+      <p>20 + 30 = 50 ; 10 + 40 = 50 ; 25 + 35 = 60 ; 15 + 45 = 60.</p></div></details></div>
+  <div class="q"><p class="q-text">4. Faites un switch (Oran, Alger). <span class="note-red">(0,5 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><p>Les colonnes deviennent Alger puis Oran dans les deux tableaux. 2023 : P1 30, 20 ; P2 40, 10. 2024 : P1 35, 25 ; P2 45, 15.</p></div></details></div>
+  <div class="q"><p class="q-text">5. Faites un nest (Produit, Année). <span class="note-red">(1 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <div class="table-wrap"><table><tr><th>Produit</th><th>Année</th><th class="num">Oran</th><th class="num">Alger</th></tr>
+        <tr><td rowspan="2">P1</td><td>2023</td><td class="num">20</td><td class="num">30</td></tr><tr><td>2024</td><td class="num">25</td><td class="num">35</td></tr>
+        <tr><td rowspan="2">P2</td><td>2023</td><td class="num">10</td><td class="num">40</td></tr><tr><td>2024</td><td class="num">15</td><td class="num">45</td></tr></table></div></div></details></div>
+  <div class="q"><p class="q-text">6. Faites un push (Année). <span class="note-red">(1 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <div class="table-wrap"><table><tr><th>Produit</th><th>Oran</th><th>Alger</th></tr>
+        <tr><td rowspan="2">P1</td><td>2023 : 20</td><td>2023 : 30</td></tr><tr><td>2024 : 25</td><td>2024 : 35</td></tr>
+        <tr><td rowspan="2">P2</td><td>2023 : 10</td><td>2023 : 40</td></tr><tr><td>2024 : 15</td><td>2024 : 45</td></tr></table></div>
+      <p>L'année n'est plus un axe : elle est écrite dans les cellules.</p></div></details></div>
+  <div class="q"><p class="q-text">7. Proposez un drill-down sur l'année vers les semestres pour P1 à Oran. <span class="note-red">(0,5 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><p>Par exemple : 2023-S1 = 8, 2023-S2 = 12 (total 20) ; 2024-S1 = 10, 2024-S2 = 15 (total 25). Les valeurs sont inventées, mais chaque somme doit redonner l'année.</p></div></details></div>
+
+  <h2 id="e4">Exercice 4 : SQL analytique <span class="pts">4 pts</span></h2>
+  <p>Table <code>ventes(annee, produit, montant)</code> : (2023, P1, 50), (2023, P2, 50), (2024, P1, 60), (2024, P2, 60).</p>
+  <div class="q"><p class="q-text">1. Donnez le résultat de <code>SELECT annee, produit, SUM(montant) FROM ventes GROUP BY ROLLUP(annee, produit);</code> <span class="note-red">(1,5 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <div class="table-wrap"><table><tr><th>annee</th><th>produit</th><th class="num">SUM</th></tr>
+        <tr><td>2023</td><td>P1</td><td class="num">50</td></tr><tr><td>2023</td><td>P2</td><td class="num">50</td></tr><tr class="total"><td>2023</td><td>NULL</td><td class="num">100</td></tr>
+        <tr><td>2024</td><td>P1</td><td class="num">60</td></tr><tr><td>2024</td><td>P2</td><td class="num">60</td></tr><tr class="total"><td>2024</td><td>NULL</td><td class="num">120</td></tr>
+        <tr class="total"><td>NULL</td><td>NULL</td><td class="num">220</td></tr></table></div>
+      <p>7 lignes : 4 détails, 2 sous-totaux par année, 1 total général.</p></div></details></div>
+  <div class="q"><p class="q-text">2. Quelles lignes ajoute <code>CUBE(annee, produit)</code> ? Combien de lignes au total ? <span class="note-red">(1 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><p>Les totaux par produit : (NULL, P1, 110) et (NULL, P2, 110). Total : 7 + 2 = <strong>9 lignes</strong>.</p></div></details></div>
+  <div class="q"><p class="q-text">3. Réécrivez <code>CUBE(annee, produit)</code> avec GROUPING SETS. <span class="note-red">(1 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><pre><code>GROUP BY GROUPING SETS ((annee, produit), (annee), (produit), ())</code></pre></div></details></div>
+  <div class="q"><p class="q-text">4. Écrivez une requête qui donne seulement le total par produit et le total général. <span class="note-red">(0,5 pt)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><pre><code>SELECT produit, SUM(montant)
+FROM ventes
+GROUP BY GROUPING SETS ((produit), ());</code></pre>
+      <p>On peut aussi écrire <code>GROUP BY ROLLUP(produit)</code>.</p></div></details></div>
+
+  <h2 id="e5">Exercice 5 : MapReduce <span class="pts">4 pts</span></h2>
+  <p>Fragments : F1 = « big data hadoop », F2 = « data spark data », F3 = « hadoop hdfs big ».</p>
+  <div class="q"><p class="q-text">1. Déroulez WordCount (Map, Shuffle &amp; Sort, Reduce). <span class="note-red">(2 pts)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <p><strong>Map</strong> : F1 → (big,1) (data,1) (hadoop,1) ; F2 → (data,1) (spark,1) (data,1) ; F3 → (hadoop,1) (hdfs,1) (big,1).</p>
+      <p><strong>Shuffle &amp; Sort</strong> : big (1, 1) ; data (1, 1, 1) ; hadoop (1, 1) ; hdfs (1) ; spark (1).</p>
+      <p><strong>Reduce</strong> : big 2 ; data 3 ; hadoop 2 ; hdfs 1 ; spark 1.</p>
+      <p>Vérification : 9 paires en sortie du Map, 2 + 3 + 2 + 1 + 1 = 9.</p></div></details></div>
+  <div class="q"><p class="q-text">2. On a des relevés (ville, température) : F1 = (Oran, 30), (Alger, 28), (Oran, 35) ; F2 = (Alger, 32), (Oran, 31). Écrivez map et reduce pour obtenir la température maximale de chaque ville, et déroulez. <span class="note-red">(2 pts)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body">
+      <pre><code>map(ligne)          : émettre (ville, température)
+reduce(ville, [t…]) : émettre (ville, max(t…))</code></pre>
+      <p>Shuffle : Alger (28, 32) ; Oran (30, 35, 31). Reduce : <strong>Alger 32 ; Oran 35</strong>.</p>
+      <p>Seule la fonction de reduce change par rapport à WordCount : max au lieu de somme.</p></div></details></div>
+
+  <h2 id="e6">Exercice 6 : questions de cours <span class="pts">4 pts</span></h2>
+  <div class="q"><p class="q-text">1. Donnez la définition d'Inmon et expliquez ses quatre caractéristiques.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><p>« Collection de données orientées sujet, intégrées, non volatiles et historisées, organisées pour le support du processus d'aide à la décision. » Orientée sujet : organisée par thème. Intégrée : sources hétérogènes homogénéisées. Non volatile : lecture seule, rien n'est modifié ni supprimé. Historisée : données horodatées, on suit leur évolution.</p></div></details></div>
+  <div class="q"><p class="q-text">2. Donnez les trois étapes de l'ETL et deux types de transformations.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><p>Extraction (prélever les données des sources, complète ou incrémentale), Transformation (nettoyer, unifier, valider), Chargement (Load, dans l'entrepôt, complet ou incrémental). Transformations : conversion de dates, déduplication, décodage de champs, pré-calcul d'agrégats…</p></div></details></div>
+  <div class="q"><p class="q-text">3. Énoncez le théorème CAP et donnez un exemple de système CP et AP.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><p>Un système distribué ne peut garantir que deux des trois propriétés : Cohérence, Disponibilité, Tolérance au partitionnement. En cas de partition, il faut choisir C ou A. CP : HBase, MongoDB ; AP : Cassandra, DynamoDB.</p></div></details></div>
+  <div class="q"><p class="q-text">4. Quelle est la différence entre un Data Warehouse et un datamart ?</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><p>Le DW couvre toute l'entreprise. Le datamart est un sous-ensemble du DW destiné à un département précis (ventes, RH), avec un point de vue métier.</p></div></details></div>
+
+  <div class="page-nav"><a href="methodes.html">Méthodes d'exercices</a><a href="quiz.html">Quiz</a></div>
+</main>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

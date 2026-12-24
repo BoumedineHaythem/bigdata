@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entraînement illimité — Révision Big Data</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="" data-page="entrainement">
+<main>
+  <h1>Entraînement illimité</h1>
+  <p class="lead">Les cinq exercices de l'examen, avec de nouveaux chiffres à chaque fois et une correction immédiate. Travaillez au brouillon, comme sur la copie, puis entrez vos résultats. Énoncés inédits, qui ne viennent pas de l'enseignant.</p>
+  <div class="toolbar" id="types" role="group" aria-label="Type d'exercice"></div>
+  <p id="hist" class="note-red" aria-live="polite"></p>
+  <section id="ex" aria-live="off"></section>
+  <div class="toolbar">
+    <button class="btn red" type="button" id="check">Corriger</button>
+    <button class="btn" type="button" id="next">Nouvel exercice</button>
+    <span id="score" class="score-big" aria-live="polite"></span>
+  </div>
+  <section id="sol" class="box" hidden></section>
+  <div class="page-nav"><a href="methodes.html">Méthodes d'exercices</a><a href="examen-blanc.html">Examen blanc</a></div>
+</main>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/trainer.js"></script>
+<script>
+(function () {
+  var T = window.BD_TRAIN, st = window.BD_state(), $ = function (i) { return document.getElementById(i); };
+  var METH = { modelisation: "etoile", hdfs: "hdfs", sql: "sql", olap: "olap", mapreduce: "mapreduce" };
+  st.train = st.train || {};
+  var type = new URLSearchParams(location.search).get("type");
+  if (!T.gen[type]) type = "modelisation";
+  var ex;
+  $("types").innerHTML = Object.keys(T.gen).map(function (k) { return '<button class="btn small" type="button" data-t="' + k + '">' + T.noms[k] + "</button>"; }).join("");
+  function hist() {
+    var h = st.train[type] || [];
+    $("hist").textContent = h.length ? "Vos derniers résultats : " + h.map(function (x) { return x + " %"; }).join(", ") + (h.length >= 3 && h.slice(-3).every(function (x) { return x >= 90; }) ? ". Acquis : passez à un autre thème." : "") : "Objectif : trois exercices de suite à 90 % ou plus.";
+  }
+  function draw() {
+    ex = T.gen[type](T.rng(Math.floor(Math.random() * 4294967296)));
+    $("ex").innerHTML = "<h2>" + ex.titre + "</h2>" + ex.html;
+    $("sol").hidden = true; $("score").textContent = ""; $("check").hidden = false;
+    document.querySelectorAll("[data-t]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-t") === type ? "true" : "false"); });
+    hist();
+  }
+  $("types").addEventListener("click", function (e) { var b = e.target.closest("[data-t]"); if (b) { type = b.getAttribute("data-t"); draw(); } });
+  $("next").addEventListener("click", function () { draw(); $("ex").scrollIntoView(); });
+  $("check").addEventListener("click", function () {
+    var empty = Array.prototype.every.call($("ex").querySelectorAll(".fld"), function (e) { return !e.value.trim(); });
+    if (empty) { $("score").textContent = "Répondez d'abord, même si vous n'êtes pas sûr."; return; }
+    var g = T.grade($("ex")), p = Math.round(g.good / g.n * 100);
+    $("score").textContent = g.good + " / " + g.n;
+    $("sol").innerHTML = '<div class="box-title">Correction</div>' + ex.sol + (p < 90 ? '<p><a href="methodes.html#' + METH[type] + '">Revoir la méthode</a>, puis refaites-en un autre.</p>' : "");
+    $("sol").hidden = false; this.hidden = true;
+    st.train[type] = (st.train[type] || []).concat(p).slice(-6);
+    window.BD_perf(ex.th, g.good / g.n, 0.35);
+    window.BD_done("train-" + type);
+    hist();
+  });
+  draw();
+})();
+</script>
+</body>
+</html>

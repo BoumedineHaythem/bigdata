@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen 2023-2024 — Révision Big Data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="ex-2023">
+<main>
+  <h1>Examen 2023-2024</h1>
+  <p class="lead">M2 WIC, durée 1 h 30, 20,5 points. Faites-le d'abord sans regarder : ouvrez chaque correction seulement après avoir écrit votre réponse.</p>
+  <p><span class="official">Corrigé officiel</span> : la réponse vient du corrigé de l'enseignant. <span class="proposed">Corrigé proposé</span> : le corrigé ne donnait pas le détail, la réponse est rédigée d'après le cours.</p>
+  <div class="toolbar" data-corr-tools></div>
+
+  <h2 id="ex1">Exercice 1 : questions de cours <span class="pts">5,5 pts</span></h2>
+
+  <div class="q"><p class="q-text">1. Donner la triple problématique de base (dite règle des 3V) du Big Data.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <ol><li><strong>Volume</strong> de données considérable à traiter.</li>
+      <li><strong>Vélocité</strong> : fréquence de création, collecte et partage des données.</li>
+      <li><strong>Variété</strong> d'informations venant de sources diverses : non structurées, organisées, open…</li></ol>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Donner les différents types de bases de données NoSQL.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <ol><li>Paires clé-valeur</li><li>Moteurs orientés documents</li><li>Moteurs orientés colonnes</li><li>Moteurs orientés graphes</li></ol>
+      <p>Pour aller plus loin, donnez un exemple par type : Redis, MongoDB, Cassandra/HBase, Neo4j.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Que signifie le terme NoSQL ?</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>Not only SQL</strong>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">4. Donner les différents types de schémas conceptuels utilisés pour concevoir un Data Warehouse.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <ol><li><strong>Schéma en étoile</strong> (star schema) : une table de faits au milieu connectée à un ensemble de tables de dimensions.</li>
+      <li><strong>Schéma en flocons</strong> (snowflake schema) : un raffinement du précédent où certaines tables de dimensions sont normalisées (donc décomposées).</li>
+      <li><strong>Schéma en constellation</strong> (galaxy schema) : plusieurs tables de faits partagent quelques tables de dimensions.</li></ol>
+    </div></details></div>
+
+  <h2 id="ex2">Exercice 2 : HDFS <span class="pts">5 pts</span></h2>
+  <p>Soit un système Hadoop ayant un NameNode, un Secondary NameNode et des DataNodes. La taille d'un bloc est 128 Mo. On veut gérer la lecture et l'écriture du fichier <code>fichier.txt</code> (300 Mo) sur ce système.</p>
+
+  <div class="q"><p class="q-text">1. C'est quoi un NameNode, un Secondary NameNode et un DataNode ?</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <ul><li><strong>NameNode</strong> : stocke tous les noms des blocs et des fichiers ainsi que leur localisation dans le cluster (un gros annuaire).</li>
+      <li><strong>Secondary NameNode</strong> : sert de NameNode de secours en cas de défaillance du nœud maître, en sauvegardant l'annuaire de manière régulière.</li>
+      <li><strong>DataNodes</strong> : nœuds de stockage qui gèrent les opérations de stockage locales (création, suppression et réplication de blocs) sur instruction du NameNode.</li></ul>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Donner un schéma montrant le stockage de ce fichier par ce système.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel : ce que le schéma doit montrer</span>
+      <ol><li>300 / 128 ≈ 2,34, donc 3 blocs : <strong>A et B de 128 Mo, C de 44 Mo</strong>.</li>
+      <li>Sur quels DataNodes sont stockés les blocs.</li>
+      <li>La réplication sur les autres DataNodes (3 copies, sur des nœuds différents).</li>
+      <li>Ces informations doivent être inscrites sur le NameNode et le Secondary NameNode.</li></ol>
+      <p>Le schéma dessiné est dans le <a href="../cours/hadoop.html#blocs">cours Hadoop</a>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Donner les différentes étapes pour écrire fichier.txt par un client. <span class="note-red">(0,25 pt par bonne étape)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <p>Le corrigé note 0,25 point par bonne étape sans les lister. Étapes standard d'HDFS :</p>
+      <ol><li>Le client découpe fichier.txt en blocs A (128 Mo), B (128 Mo), C (44 Mo).</li>
+      <li>Le client demande au NameNode de créer le fichier.</li>
+      <li>Le NameNode vérifie les droits et l'absence du fichier, puis l'ajoute à l'espace de noms.</li>
+      <li>Pour le bloc A, le NameNode renvoie la liste de 3 DataNodes (ex. DN1, DN2, DN3).</li>
+      <li>Le client envoie A à DN1.</li>
+      <li>DN1 transmet A à DN2, qui le transmet à DN3 (pipeline de réplication).</li>
+      <li>Les DataNodes renvoient un accusé de réception jusqu'au client.</li>
+      <li>On recommence pour B puis C, avec les DataNodes indiqués par le NameNode.</li>
+      <li>Le client signale la fin de l'écriture ; le NameNode enregistre les métadonnées, sauvegardées par le Secondary NameNode.</li></ol>
+    </div></details></div>
+  <p class="note-red">La numérotation du sujet passe de la question 2 à la question 5 : la question manquante portait sans doute sur la lecture. Entraînez-vous aussi avec <a href="../cours/hadoop.html#lecture">les étapes de lecture</a>.</p>
+
+  <h2 id="ex3">Exercice 3 : cube et opérations OLAP <span class="pts">6 pts</span></h2>
+  <p>Une personne possède trois appartements en location. Pour calculer le bénéfice, elle stocke les consommations en électricité, gaz et eau (EGE) des trois appartements de 2021 à 2023. On construit un cube à trois dimensions en empilant ces tableaux.</p>
+  <div class="cols">
+    <div class="table-wrap"><table>
+      <tr><th>2021</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+      <tr><td>Appart. 1</td><td class="num">10205</td><td class="num">4200</td><td class="num">3500</td></tr>
+      <tr><td>Appart. 2</td><td class="num">12500</td><td class="num">4000</td><td class="num">5800</td></tr>
+      <tr><td>Appart. 3</td><td class="num">21050</td><td class="num">4800</td><td class="num">6300</td></tr>
+    </table></div>
+    <div class="table-wrap"><table>
+      <tr><th>2022</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+      <tr><td>Appart. 1</td><td class="num">10250</td><td class="num">4320</td><td class="num">4500</td></tr>
+      <tr><td>Appart. 2</td><td class="num">12700</td><td class="num">4200</td><td class="num">5800</td></tr>
+      <tr><td>Appart. 3</td><td class="num">21200</td><td class="num">5000</td><td class="num">6800</td></tr>
+    </table></div>
+    <div class="table-wrap"><table>
+      <tr><th>2023</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+      <tr><td>Appart. 1</td><td class="num">10350</td><td class="num">4450</td><td class="num">4550</td></tr>
+      <tr><td>Appart. 2</td><td class="num">12600</td><td class="num">4800</td><td class="num">5900</td></tr>
+      <tr><td>Appart. 3</td><td class="num">21000</td><td class="num">5300</td><td class="num">6950</td></tr>
+    </table></div>
+  </div>
+
+  <div class="q"><p class="q-text">1. Quels sont les faits et les dimensions de cet entrepôt ?</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>Fait</strong> : les consommations. <strong>Dimensions</strong> : Logements, Année, Énergies &amp; Eau.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Donner une proposition de modèle conceptuel pour ce cube.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel (figure reconstituée)</span>
+      <p>La figure du corrigé n'est que partiellement lisible. Elle montre une table de faits Consommations reliée à trois dimensions :</p>
+      <pre><code>LOGEMENTS (<u>IDLogs</u>, Libellé, NB_Chambres)
+ANNEE (<u>Année</u>, Trimestre)
+ENERGIES_EAU (<u>ID_Energie</u>, Libellé)          -- Électricité, Gaz, Eau
+
+CONSOMMATIONS (<u>ID_Conso</u>, #IDLogs, #Année, #ID_Energie, Quantité_consommée)</code></pre>
+      <p>Dessinez-la en étoile : Consommations au centre, une flèche vers chaque dimension. La hiérarchie Année → Trimestre montre qu'on pourra faire un drill-down.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Quel est le type de ce modèle ?</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>En étoile</strong> : une table de faits reliée directement à des dimensions non normalisées.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">4. Donner un exemple de remplissage du cube.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Le cube montré par ses trois faces :</p>
+      <div class="cols">
+        <div class="table-wrap"><table><tr><th>Appart. × EGE, 2023</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+          <tr><td>Appart. 1</td><td class="num">10350</td><td class="num">4450</td><td class="num">4550</td></tr>
+          <tr><td>Appart. 2</td><td class="num">12600</td><td class="num">4800</td><td class="num">5900</td></tr>
+          <tr><td>Appart. 3</td><td class="num">21000</td><td class="num">5300</td><td class="num">6950</td></tr></table></div>
+        <div class="table-wrap"><table><tr><th>Appart. × Années, Eau</th><th class="num">2023</th><th class="num">2022</th><th class="num">2021</th></tr>
+          <tr><td>Appart. 1</td><td class="num">4550</td><td class="num">4500</td><td class="num">3500</td></tr>
+          <tr><td>Appart. 2</td><td class="num">5900</td><td class="num">5800</td><td class="num">5800</td></tr>
+          <tr><td>Appart. 3</td><td class="num">6950</td><td class="num">6800</td><td class="num">6300</td></tr></table></div>
+        <div class="table-wrap"><table><tr><th>Années × EGE, Appart. 1</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+          <tr><td>2021</td><td class="num">10205</td><td class="num">4200</td><td class="num">3500</td></tr>
+          <tr><td>2022</td><td class="num">10250</td><td class="num">4320</td><td class="num">4500</td></tr>
+          <tr><td>2023</td><td class="num">10350</td><td class="num">4450</td><td class="num">4550</td></tr></table></div>
+      </div>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">5. Faire un switch (Appartement 2, Appartement 3).</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>On échange l'ordre des deux appartements sur les faces qui contiennent la dimension Logements. Les valeurs ne changent pas.</p>
+      <div class="cols">
+        <div class="table-wrap"><table><tr><th>Appart. × EGE, 2023</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+          <tr><td>Appart. 1</td><td class="num">10350</td><td class="num">4450</td><td class="num">4550</td></tr>
+          <tr><td class="hl">Appart. 3</td><td class="num">21000</td><td class="num">5300</td><td class="num">6950</td></tr>
+          <tr><td class="hl">Appart. 2</td><td class="num">12600</td><td class="num">4800</td><td class="num">5900</td></tr></table></div>
+        <div class="table-wrap"><table><tr><th>Appart. × Années, Eau</th><th class="num">2023</th><th class="num">2022</th><th class="num">2021</th></tr>
+          <tr><td>Appart. 1</td><td class="num">4550</td><td class="num">4500</td><td class="num">3500</td></tr>
+          <tr><td class="hl">Appart. 3</td><td class="num">6950</td><td class="num">6800</td><td class="num">6300</td></tr>
+          <tr><td class="hl">Appart. 2</td><td class="num">5900</td><td class="num">5800</td><td class="num">5800</td></tr></table></div>
+      </div>
+      <p>La face Années × EGE pour l'appartement 1 ne change pas.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">6. Faire un split (Logements).</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Un tableau par appartement (Années × EGE) :</p>
+      <div class="cols">
+        <div class="table-wrap"><table><tr><th>Appart. 1</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+          <tr><td>2021</td><td class="num">10205</td><td class="num">4200</td><td class="num">3500</td></tr><tr><td>2022</td><td class="num">10250</td><td class="num">4320</td><td class="num">4500</td></tr><tr><td>2023</td><td class="num">10350</td><td class="num">4450</td><td class="num">4550</td></tr></table></div>
+        <div class="table-wrap"><table><tr><th>Appart. 2</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+          <tr><td>2021</td><td class="num">12500</td><td class="num">4000</td><td class="num">5800</td></tr><tr><td>2022</td><td class="num">12700</td><td class="num">4200</td><td class="num">5800</td></tr><tr><td>2023</td><td class="num">12600</td><td class="num">4800</td><td class="num">5900</td></tr></table></div>
+        <div class="table-wrap"><table><tr><th>Appart. 3</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+          <tr><td>2021</td><td class="num">21050</td><td class="num">4800</td><td class="num">6300</td></tr><tr><td>2022</td><td class="num">21200</td><td class="num">5000</td><td class="num">6800</td></tr><tr><td>2023</td><td class="num">21000</td><td class="num">5300</td><td class="num">6950</td></tr></table></div>
+      </div>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">7. Faire un nest (Logements, Année).</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Les années sont imbriquées dans chaque appartement, en lignes ; les énergies restent en colonnes.</p>
+      <div class="table-wrap"><table>
+        <tr><th>Logement</th><th>Année</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+        <tr><td rowspan="3">Appart. 1</td><td>2021</td><td class="num">10205</td><td class="num">4200</td><td class="num">3500</td></tr>
+        <tr><td>2022</td><td class="num">10250</td><td class="num">4320</td><td class="num">4500</td></tr>
+        <tr><td>2023</td><td class="num">10350</td><td class="num">4450</td><td class="num">4550</td></tr>
+        <tr><td rowspan="3">Appart. 2</td><td>2021</td><td class="num">12500</td><td class="num">4000</td><td class="num">5800</td></tr>
+        <tr><td>2022</td><td class="num">12700</td><td class="num">4200</td><td class="num">5800</td></tr>
+        <tr><td>2023</td><td class="num">12600</td><td class="num">4800</td><td class="num">5900</td></tr>
+        <tr><td rowspan="3">Appart. 3</td><td>2021</td><td class="num">21050</td><td class="num">4800</td><td class="num">6300</td></tr>
+        <tr><td>2022</td><td class="num">21200</td><td class="num">5000</td><td class="num">6800</td></tr>
+        <tr><td>2023</td><td class="num">21000</td><td class="num">5300</td><td class="num">6950</td></tr>
+      </table></div>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">8. Faire un push (Logements).</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Les appartements passent dans les cellules, à côté de chaque valeur : lignes = années, colonnes = énergies.</p>
+      <div class="table-wrap"><table>
+        <tr><th>Année</th><th>Électricité</th><th>Gaz</th><th>Eau</th></tr>
+        <tr><td rowspan="3">2021</td><td>Appart. 1 : 10205</td><td>Appart. 1 : 4200</td><td>Appart. 1 : 3500</td></tr>
+        <tr><td>Appart. 2 : 12500</td><td>Appart. 2 : 4000</td><td>Appart. 2 : 5800</td></tr>
+        <tr><td>Appart. 3 : 21050</td><td>Appart. 3 : 4800</td><td>Appart. 3 : 6300</td></tr>
+        <tr><td rowspan="3">2022</td><td>Appart. 1 : 10250</td><td>Appart. 1 : 4320</td><td>Appart. 1 : 4500</td></tr>
+        <tr><td>Appart. 2 : 12700</td><td>Appart. 2 : 4200</td><td>Appart. 2 : 5800</td></tr>
+        <tr><td>Appart. 3 : 21200</td><td>Appart. 3 : 5000</td><td>Appart. 3 : 6800</td></tr>
+        <tr><td rowspan="3">2023</td><td>Appart. 1 : 10350</td><td>Appart. 1 : 4450</td><td>Appart. 1 : 4550</td></tr>
+        <tr><td>Appart. 2 : 12600</td><td>Appart. 2 : 4800</td><td>Appart. 2 : 5900</td></tr>
+        <tr><td>Appart. 3 : 21000</td><td>Appart. 3 : 5300</td><td>Appart. 3 : 6950</td></tr>
+      </table></div>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">9. Faire un roll-up (Logements).</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>On additionne les trois appartements :</p>
+      <div class="table-wrap"><table>
+        <tr><th>Tous logements</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+        <tr><td>2021</td><td class="num">43755</td><td class="num">13000</td><td class="num">15600</td></tr>
+        <tr><td>2022</td><td class="num">44150</td><td class="num">13520</td><td class="num">17100</td></tr>
+        <tr><td>2023</td><td class="num">43950</td><td class="num">14550</td><td class="num">17400</td></tr>
+      </table></div>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">10. Faire une proposition de drill-down sur l'année (par exemple, chaque année a deux semestres S1 et S2).</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>On invente des valeurs par semestre dont la somme redonne l'année (ex. 2023, Eau, appart. 1 : 2000 + 2550 = 4550).</p>
+      <div class="table-wrap"><table>
+        <tr><th>Eau</th><th class="num">2023-S2</th><th class="num">2023-S1</th><th class="num">2022-S2</th><th class="num">2022-S1</th><th class="num">2021-S2</th><th class="num">2021-S1</th></tr>
+        <tr><td>Appart. 1</td><td class="num">2550</td><td class="num">2000</td><td class="num">2500</td><td class="num">2000</td><td class="num">2000</td><td class="num">1500</td></tr>
+        <tr><td>Appart. 2</td><td class="num">3450</td><td class="num">2450</td><td class="num">3000</td><td class="num">2800</td><td class="num">3000</td><td class="num">2800</td></tr>
+        <tr><td>Appart. 3</td><td class="num">3600</td><td class="num">3350</td><td class="num">3800</td><td class="num">3000</td><td class="num">3300</td><td class="num">3000</td></tr>
+      </table></div>
+      <div class="table-wrap"><table>
+        <tr><th>Appart. 1</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+        <tr><td>2021-S1</td><td class="num">5000</td><td class="num">2000</td><td class="num">1500</td></tr>
+        <tr><td>2021-S2</td><td class="num">5205</td><td class="num">2200</td><td class="num">2000</td></tr>
+        <tr><td>2022-S1</td><td class="num">5200</td><td class="num">2000</td><td class="num">2000</td></tr>
+        <tr><td>2022-S2</td><td class="num">5050</td><td class="num">2320</td><td class="num">2500</td></tr>
+        <tr><td>2023-S1</td><td class="num">5200</td><td class="num">2000</td><td class="num">2000</td></tr>
+        <tr><td>2023-S2</td><td class="num">5150</td><td class="num">2450</td><td class="num">2550</td></tr>
+      </table></div>
+      <p>Faites aussi la face Appart. × EGE pour 2023-S2 : Appart. 1 = 5150, 2450, 2550 ; Appart. 2 = 6600, 2800, 3450 ; Appart. 3 = 11000, 3300, 3600.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">11. Faire un dice (Logements = Appartement 1) et (Énergies &amp; Eau = Eau) et (Année = 2023).</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Le résultat est <strong>une seule case : 4550</strong>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">12. Faire une rotation du cube sur l'axe « Énergies &amp; Eau » dans un sens donné.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Rotation dans le sens inverse des aiguilles d'une montre : les faces visibles changent, les valeurs restent les mêmes.</p>
+      <div class="cols">
+        <div class="table-wrap"><table><tr><th>Années × EGE, Appart. 1</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+          <tr><td>2021</td><td class="num">10205</td><td class="num">4200</td><td class="num">3500</td></tr><tr><td>2022</td><td class="num">10250</td><td class="num">4320</td><td class="num">4500</td></tr><tr><td>2023</td><td class="num">10350</td><td class="num">4450</td><td class="num">4550</td></tr></table></div>
+        <div class="table-wrap"><table><tr><th>Appart. × EGE, 2021</th><th class="num">Élec.</th><th class="num">Gaz</th><th class="num">Eau</th></tr>
+          <tr><td>Appart. 1</td><td class="num">10205</td><td class="num">4200</td><td class="num">3500</td></tr><tr><td>Appart. 2</td><td class="num">12500</td><td class="num">4000</td><td class="num">5800</td></tr><tr><td>Appart. 3</td><td class="num">21050</td><td class="num">4800</td><td class="num">6300</td></tr></table></div>
+        <div class="table-wrap"><table><tr><th>Années × Appart., Eau</th><th class="num">A1</th><th class="num">A2</th><th class="num">A3</th></tr>
+          <tr><td>2023</td><td class="num">4550</td><td class="num">5900</td><td class="num">6950</td></tr><tr><td>2022</td><td class="num">4500</td><td class="num">5800</td><td class="num">6800</td></tr><tr><td>2021</td><td class="num">3500</td><td class="num">5800</td><td class="num">6300</td></tr></table></div>
+      </div>
+    </div></details></div>
+
+  <h2 id="ex4">Exercice 4 : MapReduce WordCount <span class="pts">4 pts</span></h2>
+  <p>Un algorithme MapReduce (un job) opère sur des paires clé-valeur. <code>map: (k1;v1) → {(k2;v2)}</code>, <code>reduce: (k2;{v2}) → {(k3;v3)}</code>. Entrée : le texte ci-dessous découpé en 4 fragments. Sortie : le nombre d'occurrences de chaque mot.</p>
+  <div class="cols">
+    <pre>Au bord de la rivière
+M'allant promener
+L'eau était si claire
+Et le vent léger.</pre>
+    <pre>Je me suis couché dans l'herbe
+Pour écouter le vent
+Ecouter chanter l'herbe des champs.</pre>
+    <pre>Au bord de la rivière,
+Les oiseaux du ciel
+Chantent leur prière</pre>
+    <pre>Au bord de la rivière
+Me suis endormi
+Rêvant de la Terre
+Et du Paradis</pre>
+  </div>
+  <p>Simplification à appliquer d'abord sur chaque fragment : supprimer la ponctuation ; mettre chaque mot au singulier ; ne garder que les mots de plus de 3 caractères ; mettre les verbes conjugués à l'infinitif.</p>
+
+  <div class="q"><p class="q-text">1. Étape de simplification et Map. <span class="note-red">(2 pts)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>Simplification puis une paire (mot, 1) par mot, fragment par fragment :</p>
+      <ul>
+        <li>Fragment 1 : (bord,1) (rivière,1) (aller,1) (promener,1) (eau,1) (être,1) (claire,1) (vent,1) (léger,1)</li>
+        <li>Fragment 2 : (être,1) (coucher,1) (dans,1) (herbe,1) (pour,1) (écouter,1) (vent,1) (écouter,1) (chanter,1) (herbe,1) (champs,1)</li>
+        <li>Fragment 3 : (bord,1) (rivière,1) (oiseaux,1) (ciel,1) (leur,1) (prière,1)</li>
+        <li>Fragment 4 : (bord,1) (rivière,1) (être,1) (endormir,1) (Terre,1) (Paradis,1)</li>
+      </ul>
+      <p>M'allant → aller ; était → être ; suis couché → être, coucher ; suis endormi → être, endormir. « eau » n'a que 3 lettres, mais le corrigé le garde : à l'examen, appliquez les règles comme l'énoncé les donne et restez cohérent.</p>
+      <p class="note-red">Le corrigé oublie « chanter » (Chantent) dans le fragment 3 et « rêver » (Rêvant) dans le fragment 4. Si vous les ajoutez, chanter vaut 2 et rêver 1 dans le résultat : c'est plus juste.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Étape Shuffle and Sort puis Reduce. <span class="note-red">(2 pts)</span></p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <div class="table-wrap"><table>
+        <tr><th>Shuffle &amp; Sort</th><th>Reduce</th></tr>
+        <tr><td>aller (1)</td><td>aller 1</td></tr>
+        <tr><td>bord (1, 1, 1)</td><td>bord 3</td></tr>
+        <tr><td>champs (1)</td><td>champs 1</td></tr>
+        <tr><td>chanter (1)</td><td>chanter 1</td></tr>
+        <tr><td>ciel (1)</td><td>ciel 1</td></tr>
+        <tr><td>claire (1)</td><td>claire 1</td></tr>
+        <tr><td>coucher (1)</td><td>coucher 1</td></tr>
+        <tr><td>dans (1)</td><td>dans 1</td></tr>
+        <tr><td>eau (1)</td><td>eau 1</td></tr>
+        <tr><td>écouter (1, 1)</td><td>écouter 2</td></tr>
+        <tr><td>endormir (1)</td><td>endormir 1</td></tr>
+        <tr><td>être (1, 1, 1)</td><td>être 3</td></tr>
+        <tr><td>herbe (1, 1)</td><td>herbe 2</td></tr>
+        <tr><td>léger (1)</td><td>léger 1</td></tr>
+        <tr><td>leur (1)</td><td>leur 1</td></tr>
+        <tr><td>oiseaux (1)</td><td>oiseaux 1</td></tr>
+        <tr><td>Paradis (1)</td><td>Paradis 1</td></tr>
+        <tr><td>pour (1)</td><td>pour 1</td></tr>
+        <tr><td>prière (1)</td><td>prière 1</td></tr>
+        <tr><td>promener (1)</td><td>promener 1</td></tr>
+        <tr><td>rivière (1, 1, 1)</td><td>rivière 3</td></tr>
+        <tr><td>Terre (1)</td><td>Terre 1</td></tr>
+        <tr><td>vent (1, 1)</td><td>vent 2</td></tr>
+      </table></div>
+      <p>Le Shuffle regroupe les valeurs de chaque clé venant de tous les fragments et trie les clés. Le Reduce fait la somme de chaque liste.</p>
+    </div></details></div>
+
+  <div class="page-nav"><a href="sujet-restaurant.html">Sujet : Allo jibli</a><a href="2024-2025.html">Examen 2024-2025</a></div>
+</main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

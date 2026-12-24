@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche de révision — Révision Big Data</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .fiche h2 { font-size: 1.2rem; margin: 1.6rem 0 .4rem; }
+  .fiche ul { margin: .2rem 0; padding-left: 1.2rem; }
+  .fiche li { margin: .1rem 0; }
+  .fiche .cols { gap: .25rem 2rem; max-width: 56rem; }
+  @media print { .fiche .cols { grid-template-columns: 1fr 1fr; } .fiche h2 { font-size: 11pt; } }
+</style>
+</head>
+<body data-root="" data-page="fiche">
+<main class="fiche">
+  <h1>Fiche de révision</h1>
+  <p class="lead">Tout ce qu'il faut savoir réciter, sur une page. À relire la veille et le matin de l'examen.</p>
+  <div class="toolbar"><button class="btn" type="button" onclick="window.print()">Imprimer la fiche</button></div>
+
+  <div class="cols">
+    <div>
+      <h2>Big Data</h2>
+      <ul>
+        <li><strong>Définition</strong> : technologies et méthodes pour collecter, stocker, traiter et analyser des volumes massifs et variés de données en temps raisonnable.</li>
+        <li><strong>3V</strong> (Gartner) : Volume, Vélocité, Variété. <strong>5V</strong> : + Véracité (fiabilité), Valeur (impact). Variabilité acceptée.</li>
+        <li><strong>vs bases classiques</strong> : tous types de données / structurées ; To-Po / modéré ; horizontal / vertical ; incohérence tolérée / ACID.</li>
+        <li><strong>NoSQL</strong> = Not only SQL. 4 types : clé-valeur, documents, colonnes, graphes. Atouts : scalabilité horizontale, schéma flexible, pannes, non structuré.</li>
+        <li><strong>CAP</strong> : Cohérence, Disponibilité, Partition, 2 sur 3. CP : HBase, MongoDB. AP : Cassandra, DynamoDB.</li>
+        <li><strong>ACID</strong> : Atomicité (tout ou rien), Cohérence (état valide → état valide), Isolation (comme seule), Durabilité (persiste après commit). Les 4 obligatoires.</li>
+        <li><strong>Spark</strong> : en mémoire, 10 à 100× plus rapide que MapReduce, batch + streaming + SQL + ML.</li>
+        <li><strong>Unités</strong> : Ko, Mo, Go, To, Po, Eo, Zo, Yo (×1024).</li>
+      </ul>
+
+      <h2>Hadoop et HDFS</h2>
+      <ul>
+        <li><strong>Hadoop</strong> : framework open source de stockage distribué et de traitement parallèle, sur du matériel standard.</li>
+        <li><strong>NameNode</strong> : métadonnées, annuaire fichiers → blocs → emplacements.</li>
+        <li><strong>Secondary NameNode</strong> : sauvegarde régulière de l'annuaire, secours / relais en cas de panne.</li>
+        <li><strong>DataNode</strong> : stocke les blocs ; création, suppression, réplication sur ordre du NameNode ; heartbeat.</li>
+        <li><strong>Blocs</strong> : ⌈T / X⌉ blocs, le dernier = reste. 300/128 → 3 (44 Mo). 410/64 → 7 (26 Mo). Espace = T × réplication.</li>
+        <li><strong>Lecture</strong> : NameNode → emplacements → lecture directe sur DataNodes → reconstruction.</li>
+        <li><strong>Écriture</strong> : NameNode → DataNodes par bloc → pipeline DN1 → DN2 → DN3 → ACK → bloc suivant → métadonnées.</li>
+        <li><strong>Panne</strong> : heartbeat absent → re-réplication → mise à jour des métadonnées.</li>
+        <li><strong>HDFS vs classique</strong> : distribué, tolérant, gros fichiers, séquentiel.</li>
+        <li><strong>Écosystème</strong> : stockage HDFS/HBase ; ressources YARN ; traitement MapReduce/Spark/Hive/Pig ; ingestion Sqoop/Flume ; coordination ZooKeeper/Oozie/Ambari.</li>
+      </ul>
+
+      <h2>MapReduce</h2>
+      <ul>
+        <li><code>map: (k1;v1) → {(k2;v2)}</code>, <code>reduce: (k2;{v2}) → {(k3;v3)}</code>.</li>
+        <li>Split → Map (mot, 1) → Shuffle &amp; Sort (mot, [1,1,…]) → Reduce (mot, somme).</li>
+        <li>Avantages : scalabilité, pannes, batch. Limites : temps réel, accès disque.</li>
+      </ul>
+    </div>
+
+    <div>
+      <h2>Entrepôt de données</h2>
+      <ul>
+        <li><strong>Inmon (1996)</strong> : collection de données <strong>orientées sujet, intégrées, non volatiles, historisées</strong>, pour l'aide à la décision.</li>
+        <li><strong>OLTP</strong> (transactions, mises à jour) vs <strong>OLAP</strong> (analyse, lecture seule). On sépare : historique écrasé, verrous, performances.</li>
+        <li><strong>Datamart</strong> : sous-ensemble du DW pour un département.</li>
+        <li>SAD = Système d'Aide à la Décision (DSS).</li>
+      </ul>
+
+      <h2>Modélisation</h2>
+      <ul>
+        <li><strong>Fait</strong> : mesures numériques + clés étrangères. <strong>Dimension</strong> : axe d'analyse, attributs descriptifs, hiérarchies.</li>
+        <li><strong>Étoile</strong> : faits au centre reliés aux dimensions. <strong>Flocon</strong> : dimensions normalisées. <strong>Constellation</strong> : plusieurs faits partagent des dimensions.</li>
+        <li><strong>Hiérarchie</strong> : Jour → Mois → Trimestre → Année ; Produit → Famille ; Ville → Région → Pays.</li>
+        <li><strong>Granularité</strong> : degré de détail d'un fait.</li>
+        <li><strong>Cube</strong> : structure multidimensionnelle, stockage et analyse selon n dimensions (hypercube au-delà de 3).</li>
+        <li><strong>Maintenance</strong> : Full / Incremental refresh ; périodique, immédiate, différée ; types données, structurelle, vues, reconfiguration, évolution.</li>
+      </ul>
+
+      <h2>ETL</h2>
+      <ul>
+        <li><strong>E</strong>xtraction (complète ou incrémentale), <strong>T</strong>ransformation (nettoyer, unifier, dédupliquer, convertir), <strong>L</strong>oad (complet ou incrémental, flux ou lots).</li>
+        <li>Oracle : spool, dblink, PL/SQL (E) ; DECODE, UPDATE (T) ; SQL*Loader, IMP, CREATE TABLE AS SELECT (L).</li>
+      </ul>
+
+      <h2>OLAP</h2>
+      <ul>
+        <li><strong>Restructuration</strong> : Rotate/Pivot (tourner), Switch (permuter des membres), Split (une table par tranche), Nest (imbriquer en lignes), Push (membres dans les cellules).</li>
+        <li><strong>Granularité</strong> : Roll-up (agréger, monter), Drill-down (détailler, descendre).</li>
+        <li><strong>Ensembliste</strong> : Slice (1 dimension fixée), Dice (plusieurs dimensions, sous-cube).</li>
+      </ul>
+
+      <h2>SQL analytique</h2>
+      <ul>
+        <li><code>ROLLUP(a,b)</code> = (a,b), (a), () : n + 1 groupes, droite → gauche.</li>
+        <li><code>CUBE(a,b)</code> = (a,b), (a), (b), () : 2ⁿ groupes.</li>
+        <li><code>GROUPING SETS</code> : seulement ceux écrits ; <code>()</code> = total général.</li>
+        <li>NULL dans le résultat = sous-total. ROLLUP remplace n + 1 SELECT en UNION ALL, en un seul accès.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>Pièges du Vrai/Faux</h2>
+  <ul>
+    <li>Mots qui rendent faux : « uniquement », « seulement », « toujours », « automatiquement », « une seule source », « sans transformation ».</li>
+    <li>Notions inversées : fait ↔ dimension, atomicité ↔ cohérence, cohérence ↔ durabilité, NameNode ↔ MapReduce, OLAP ↔ modélisation, véracité ↔ vélocité.</li>
+  </ul>
+</main>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

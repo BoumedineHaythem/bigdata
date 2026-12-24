@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen blanc — Révision Big Data</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-root="" data-page="examen-blanc">
+<main>
+  <h1>Examen blanc</h1>
+  <p class="lead">Un nouveau sujet sur 20 points à chaque fois, bâti comme l'examen type 2025-26. Une feuille, un stylo, pas de cours ouvert.</p>
+  <section id="intro">
+    <div class="quiz-bar">
+      <label for="dur">Durée</label>
+      <select id="dur"><option value="120">2 h (comme 2025-26)</option><option value="90">1 h 30</option><option value="60">1 h</option></select>
+      <button class="btn red" type="button" id="go">Commencer</button>
+      <button class="btn" type="button" id="resume" hidden>Reprendre l'examen en cours</button>
+    </div>
+    <p>Les calculs et le QCM sont corrigés automatiquement. Pour les questions ouvertes, écrivez sur papier : à la fin, vous cochez ce que votre copie contient vraiment.</p>
+    <div id="history"></div>
+  </section>
+  <section id="paper" hidden>
+    <div class="timer" id="timer" role="timer"></div>
+    <div id="body"></div>
+    <div class="toolbar"><button class="btn red" type="button" id="submit">Rendre la copie</button></div>
+    <section id="result" hidden></section>
+  </section>
+</main>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/quiz-data.js"></script>
+<script src="assets/cartes-data.js"></script>
+<script src="assets/trainer.js"></script>
+<script>
+(function () {
+  var T = window.BD_TRAIN, st = window.BD_state(), $ = function (i) { return document.getElementById(i); };
+  var fmt = function (n) { return String(Math.round(n * 100) / 100).replace(".", ","); };
+  var QTH = window.BD_QTH;
+  st.exams = st.exams || [];
+  var draft, parts, tick;
+
+  // Barème : 4 cours + 3 QCM + 5 HDFS + 4 modélisation + 4 SQL et cube (ou MapReduce) = 20
+  function build(seed) {
+    var r = T.rng(seed); r.fixed = true;
+    var open = r.shuffle(window.BD_CARTES.filter(function (c) { return c.x; })), used = {};
+    var take = function (ok, n) {
+      return open.filter(function (c) { return !used[c.id] && ok(c); }).slice(0, n).map(function (c) { used[c.id] = 1; return c; });
+    };
+    var th = function (t) { return function (c) { return c.th === t; }; };
+    var op = function (c, pts) { return { k: "open", th: c.th, pts: pts, c: c }; };
+    var gen = function (t, pts) { var e = T.gen[t](r); return { k: "auto", th: e.th, pts: pts, e: e }; };
+    var hd = take(th("Hadoop, HDFS"), 2);
+    var cours = take(th("Big Data, NoSQL"), 2).concat(take(function (c) { return c.th === "Modélisation" || c.th === "ETL"; }, 1), take(function (c) { return c.th === "SQL, ROLLUP" || c.th === "Opérations OLAP"; }, 1));
+    var mod = gen("modelisation", 2);
+    return [
+      { t: "Exercice 1 : questions de cours", pts: 4, items: cours.map(function (c) { return op(c, 1); }) },
+      { t: "Exercice 2 : questions à choix multiples", pts: 3, items: r.shuffle(window.BD_QUIZ).slice(0, 6).map(function (q) { return { k: "qcm", th: QTH[q.th], pts: 0.5, q: q }; }) },
+      { t: "Exercice 3 : Hadoop et HDFS", pts: 5, items: [gen("hdfs", 3)].concat(hd.map(function (c) { return op(c, 1); })) },
+      { t: "Exercice 4 : entrepôt de données", pts: 4, items: [mod, { k: "open", th: "Modélisation", pts: 2, c: {
+        q: "Sur papier : dessinez le schéma en étoile et donnez le modèle relationnel.", sol: mod.e.sc,
+        k: ["Table de faits au centre, avec ses mesures", "Toutes les dimensions, Temps compris", "Clé primaire soulignée dans chaque dimension", "#Clés étrangères dans la table de faits, aucun attribut descriptif"] } }] },
+      { t: "Exercice 5 : SQL analytique et calcul", pts: 4, items: [gen("sql", 2), gen(r.pick(["olap", "olap", "mapreduce"]), 2)] }
+    ];
+  }
+
+  function render() {
+    parts = build(draft.seed);
+    $("body").innerHTML = parts.map(function (p, i) {
+      return '<h2 id="p' + i + '">' + p.t + ' <span class="pts">' + p.pts + " pts</span></h2>" + p.items.map(function (it, j) {
+        var h;
+        if (it.k === "auto") h = it.e.html;
+        else if (it.k === "open") h = '<p class="q-text">' + it.c.q + (/[.?]$/.test(it.c.q) ? "" : ".") + '</p><p class="on-paper">Répondez sur papier.</p>';
+        else h = '<p class="q-text">' + it.q.q + "</p>" + it.q.o.map(function (o, m) {
+          return '<label class="opt"><input type="checkbox" value="' + m + '"><span>' + o + "</span></label>";
+        }).join("");
+        return '<div class="item" data-i="' + i + "-" + j + '"><p class="note-red">' + fmt(it.pts) + " pt" + (it.pts >= 2 ? "s" : "") + "</p>" + h + '<div class="res"></div></div>';
+      }).join("");
+    }).join("");
+    inputs().forEach(function (el, n) {
+      var v = draft.v[n];
+      if (v !== undefined) { if (el.type === "checkbox") el.checked = v; else el.value = v; }
+    });
+    $("intro").hidden = true; $("paper").hidden = false; $("result").hidden = true; $("submit").hidden = false;
+    clock(); tick = setInterval(clock, 1000);
+    window.scrollTo(0, 0);
+  }
+  function inputs() { return Array.prototype.slice.call($("body").querySelectorAll(".fld, .opt input")); }
+  function clock() {
+    var s = Math.round((draft.end - Date.now()) / 1000), a = Math.abs(s);
+    $("timer").textContent = (s < 0 ? "Temps dépassé de " : "Reste ") + Math.floor(a / 60) + " min " + ("0" + a % 60).slice(-2);
+    $("timer").classList.toggle("late", s < 300);
+  }
+  $("body").addEventListener("input", function (e) {
+    if (!draft || draft.done) return;
+    var n = inputs().indexOf(e.target);
+    if (n >= 0) { draft.v[n] = e.target.type === "checkbox" ? e.target.checked : e.target.value; st.draft = draft; window.BD_save(); }
+  });
+  $("go").addEventListener("click", function () {
+    if (st.draft && !confirm("Un examen est en cours. L'abandonner et en commencer un nouveau ?")) return;
+    var d = +$("dur").value;
+    draft = { seed: Math.floor(Math.random() * 4294967296), end: Date.now() + d * 60000, v: {} };
+    st.draft = draft; window.BD_save(); render();
+  });
+  $("resume").addEventListener("click", function () { draft = st.draft; render(); });
+
+  $("submit").addEventListener("click", function () {
+    if (!confirm("Rendre la copie et voir la correction ?")) return;
+    clearInterval(tick);
+    draft.done = true;
+    this.hidden = true;
+    each(function (it, el) {
+      var res = el.querySelector(".res");
+      if (it.k === "auto") {
+        var g = T.grade(el); it.got = it.pts * g.good / g.n;
+        res.innerHTML = '<p class="note-red">' + g.good + " / " + g.n + " réponses justes : " + fmt(it.got) + " / " + fmt(it.pts) + '</p><details class="corr"><summary>Voir la correction</summary><div class="body">' + it.e.sol + "</div></details>";
+      } else if (it.k === "qcm") {
+        var ok = true;
+        el.querySelectorAll(".opt").forEach(function (lab) {
+          var inp = lab.querySelector("input"), good = it.q.a.indexOf(+inp.value) !== -1;
+          inp.disabled = true;
+          if (inp.checked !== good) ok = false;
+          if (inp.checked) lab.classList.add(good ? "right" : "wrong"); else if (good) lab.classList.add("missed");
+        });
+        it.got = ok ? it.pts : 0;
+        if (ok) { if (st.wrong && st.wrong[it.q.id]) delete st.wrong[it.q.id]; } else { st.wrong = st.wrong || {}; st.wrong[it.q.id] = 2; }
+        res.innerHTML = "<p>" + it.q.e + "</p>";
+      } else {
+        it.got = 0;
+        var need = it.c.n || it.c.k.length;
+        res.innerHTML = '<div class="box tip"><div class="box-title">Cochez ce qui est écrit sur votre copie' + (need < it.c.k.length ? " (" + need + " suffisent)" : "") + "</div>" +
+          (it.c.sol ? "<pre><code>" + it.c.sol + "</code></pre>" : "") + it.c.k.map(function (k) {
+            return '<label class="opt self"><input type="checkbox"><span>' + k.replace(/&/g, "&amp;") + "</span></label>";
+          }).join("") + "</div>";
+        res.addEventListener("change", function () {
+          it.got = it.pts * Math.min(1, res.querySelectorAll("input:checked").length / need);
+          total();
+        });
+      }
+    });
+    st.draft = null; window.BD_save();
+    $("timer").textContent = "Copie rendue";
+    $("result").hidden = false;
+    total();
+    $("p0").scrollIntoView();
+  });
+  function each(f) {
+    $("body").querySelectorAll(".item").forEach(function (el) {
+      var ij = el.getAttribute("data-i").split("-"); f(parts[ij[0]].items[ij[1]], el);
+    });
+  }
+  function byTheme() {
+    var o = {}, n = 0;
+    each(function (it) { var x = o[it.th] = o[it.th] || { got: 0, pts: 0 }; x.got += it.got; x.pts += it.pts; n += it.got; });
+    return { o: o, n: n };
+  }
+  function total() {
+    var b = byTheme();
+    var rows = Object.keys(b.o).map(function (t) { return { t: t, lost: b.o[t].pts - b.o[t].got, x: b.o[t] }; }).sort(function (a, c) { return c.lost - a.lost; });
+    $("result").innerHTML = '<h2>Votre note</h2><p class="score-big">' + fmt(b.n) + " / 20</p><p>Cochez d'abord les questions ouvertes ci-dessus : la note se met à jour. Soyez aussi sévère que le correcteur.</p>" +
+      '<div class="table-wrap"><table><tr><th>Thème</th><th class="num">Obtenu</th><th class="num">Points perdus</th></tr>' +
+      rows.map(function (r) { return "<tr><td>" + r.t + '</td><td class="num">' + fmt(r.x.got) + " / " + fmt(r.x.pts) + '</td><td class="num">' + fmt(r.lost) + "</td></tr>"; }).join("") + "</table></div>" +
+      '<button class="btn red" type="button" id="keep">Enregistrer ma note</button>';
+    $("keep").onclick = function () {
+      st.exams = st.exams.concat({ d: Date.now(), n: Math.round(b.n * 100) / 100, w: rows[0].lost > 0 ? rows[0].t : "" }).slice(-20);
+      Object.keys(b.o).forEach(function (t) { window.BD_perf(t, b.o[t].got / b.o[t].pts, 0.4); });
+      window.BD_done("examen");
+      location.href = "index.html";
+    };
+  }
+  function home() {
+    $("resume").hidden = !st.draft;
+    $("history").innerHTML = st.exams.length ? '<h2>Vos notes</h2><div class="table-wrap"><table><tr><th>Date</th><th class="num">Note</th><th>Où vous avez perdu le plus</th></tr>' +
+      st.exams.slice().reverse().map(function (e) { return "<tr><td>" + new Date(e.d).toLocaleDateString("fr-FR") + '</td><td class="num">' + fmt(e.n) + " / 20</td><td>" + e.w + "</td></tr>"; }).join("") + "</table></div>" : "";
+  }
+  home();
+})();
+</script>
+</body>
+</html>

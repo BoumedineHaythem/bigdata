@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alimentation (ETL) — Révision Big Data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="etl" data-track>
+<main>
+  <h1>Alimentation de l'entrepôt : l'ETL</h1>
+  <p class="lead">Peu de points (environ 5 sur les huit anciens sujets), mais des questions faciles : le sigle ETL, « comment s'appelle le processus qui alimente l'entrepôt ? », et un outil pour chaque étape (demandé deux fois). Apprenez les trois étapes, les types d'extraction et de chargement, et les types de transformations : c'est une bonne question de cours possible.</p>
+
+  <h2 id="definition">Définition</h2>
+  <div class="table-wrap"><table>
+    <tr><th>Problématique</th><td>Charger régulièrement l'entrepôt pour faciliter l'analyse.</td></tr>
+    <tr><th>Action</th><td>Apporter les données d'un ou plusieurs systèmes opérationnels dans l'entrepôt.</td></tr>
+    <tr><th>Grand défi</th><td>Intégrer, réorganiser et consolider de gros volumes de données venant de nombreux systèmes.</td></tr>
+    <tr><th>Objectif</th><td>Fournir une base d'information unifiée pour la Business Intelligence.</td></tr>
+    <tr><th>Solution</th><td>L'<strong>ETL</strong> : <strong>E</strong>xtraction, <strong>T</strong>ransformation, <strong>L</strong>oad (chargement).</td></tr>
+  </table></div>
+  <figure class="memo" data-memo="etl"></figure>
+  <p>Un outil ETL, utilisé surtout avec les entrepôts et les datamarts :</p>
+  <ul>
+    <li>offre un environnement de développement et des outils de gestion des opérations et de maintenance ;</li>
+    <li>permet de découvrir, analyser et extraire les données de sources hétérogènes ;</li>
+    <li>permet de nettoyer et standardiser les données ;</li>
+    <li>permet de charger les données dans l'entrepôt.</li>
+  </ul>
+
+  <h2 id="extraction">Extraction</h2>
+  <ul>
+    <li>Les données sont identifiées puis prélevées dans de nombreuses sources : fichiers, feuilles de calcul, bases de données, applications.</li>
+    <li>On extrait souvent <strong>plus que nécessaire</strong>, car le sous-ensemble exact est difficile à identifier.</li>
+    <li>De quelques centaines de Ko à plusieurs Go ; entre deux extractions, de quelques jours à presque du temps réel.</li>
+    <li>Les données extraites sont transportées vers le système cible ou un système intermédiaire (zone de transit, <em>staging area</em>). Des transformations peuvent déjà avoir lieu pendant l'extraction ou le transport.</li>
+  </ul>
+  <h3>Étapes : identification des sources</h3>
+  <ol>
+    <li>Lister les items cibles (mesures et attributs de dimensions) nécessaires à l'entrepôt.</li>
+    <li>Pour chaque item cible, trouver la source et l'item correspondant.</li>
+    <li>Si plusieurs sources existent, choisir la plus pertinente.</li>
+    <li>Si un item cible vient de plusieurs sources, écrire des règles de <strong>consolidation</strong>.</li>
+    <li>Si un item source regroupe plusieurs items cibles (nom et adresse dans un seul champ), écrire des règles de <strong>découpage</strong>.</li>
+    <li>Inspecter les sources pour repérer les valeurs manquantes.</li>
+  </ol>
+  <h3>Types d'extraction</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Extraction complète</th><th>Extraction incrémentale</th></tr>
+    <tr><td>Capture toutes les données à un instant donné (snapshot).</td><td>Capture seulement ce qui a changé ou a été ajouté depuis la dernière extraction.</td></tr>
+    <tr><td>Pour le chargement initial, ou un rafraîchissement complet (une source a changé).</td><td>En temps réel, ou en différé (par lots).</td></tr>
+    <tr><td>Peut être très longue (heures, jours).</td><td>Plus rapide.</td></tr>
+  </table></div>
+
+  <h2 id="transformation">Transformation</h2>
+  <p>Les données sont converties au bon format : nettoyage, assemblage, validation. On rend cohérentes les données des différentes sources : transformer, nettoyer, trier, unifier. Exemples : unifier le format des dates (MM/JJ/AA et JJ/MM/AA), unifier la colonne sexe (0/1 et F/M). <strong>Étape très importante</strong> : elle garantit la cohérence et la fiabilité.</p>
+  <h3>Les 10 types de transformations</h3>
+  <ol>
+    <li><strong>Révision de format</strong> : changer le type ou la longueur d'un champ.</li>
+    <li><strong>Décodage de champs</strong> : consolider ['homme','femme'], ['M','F'], [1,2] ; traduire les codes cryptiques ('AC', 'IN', 'SU' → actif, inactif, suspendu).</li>
+    <li><strong>Pré-calcul de valeurs dérivées</strong> : profit = ventes − coûts.</li>
+    <li><strong>Découpage de champs complexes</strong> : nomComplet → prénom, second prénom, nom de famille.</li>
+    <li><strong>Fusion de plusieurs champs</strong> : un produit décrit par trois sources (code, forfaits, coût).</li>
+    <li><strong>Conversion de jeu de caractères</strong> : EBCDIC (IBM) vers ASCII.</li>
+    <li><strong>Conversion d'unités de mesure</strong> : impérial vers métrique.</li>
+    <li><strong>Conversion de dates</strong> : '24 FEB 2011', '24/02/2011', '02/24/2011'.</li>
+    <li><strong>Pré-calcul d'agrégations</strong> : ventes par produit, par semaine, par région.</li>
+    <li><strong>Déduplication</strong> : plusieurs enregistrements pour un même client.</li>
+  </ol>
+
+  <h2 id="chargement">Chargement</h2>
+  <p>On charge les données transformées dans la cible, souvent le Data Warehouse : insérer ou modifier les données, avec des fonctions (chaînes, dates…) et des connecteurs (ODBC, SQL natif, fichiers plats).</p>
+  <div class="table-wrap"><table>
+    <tr><th>Chargement complet</th><th>Chargement incrémental</th></tr>
+    <tr><td>Déchargement complet des données, la première fois que la source est chargée dans l'entrepôt.</td><td>À intervalles réguliers : incréments de <strong>flux</strong> (petits volumes) ou de <strong>lots</strong> (grands volumes).</td></tr>
+  </table></div>
+
+  <h2 id="bilan">Avantages et inconvénients</h2>
+  <div class="cols">
+    <div class="box tip"><div class="box-title">Avantages</div><ul>
+      <li>Optimisé pour la structure de l'entrepôt.</li>
+      <li>Traite de grandes quantités de données en une exécution (lots).</li>
+      <li>Transformations complexes et agrégations.</li>
+      <li>L'administrateur contrôle le planning d'exécution.</li>
+      <li>Outils graphiques (GUI) qui améliorent la productivité.</li></ul></div>
+    <div class="box warn"><div class="box-title">Inconvénients</div><ul>
+      <li>Développement long et coûteux.</li>
+      <li>Gestion des changements nécessaire.</li>
+      <li>Espace disque pour les transformations (staging area).</li>
+      <li>Exécuté indépendamment du besoin réel.</li>
+      <li>Latence entre la source et l'entrepôt.</li>
+      <li>Unidirectionnel (des sources vers l'entrepôt).</li></ul></div>
+  </div>
+  <p>Outils : Oracle Warehouse Builder, IBM InfoSphere Information Server, Microsoft SQL Server Integration Services (SSIS), SAS Data Integration Studio.</p>
+
+  <h2 id="oracle">Outils Oracle pour chaque étape <a class="tombe" href="../examens/sujet-restaurant.html#etl">tombé 2 fois</a></h2>
+  <div class="table-wrap"><table>
+    <tr><th>Étape</th><th>Outils</th></tr>
+    <tr><td>Extraction</td><td>Spooler (<code>SPOOL</code>), dblink, PL/SQL avec curseurs, utilitaire d'export (EXP)</td></tr>
+    <tr><td>Transformation</td><td>Commandes SQL (UPDATE), <code>DECODE</code>, PL/SQL (ex. transformation des dates)</td></tr>
+    <tr><td>Chargement</td><td>Utilitaire d'import (IMP), <strong>SQL*Loader</strong> (<code>sqlldr</code>), dblink, <code>CREATE TABLE … AS SELECT</code></td></tr>
+  </table></div>
+  <h3>Exemples</h3>
+  <pre><code>-- Extraction d'une table distante par dblink
+CREATE DATABASE LINK remote_db CONNECT TO user1 IDENTIFIED BY mdp1 USING 'dbdistante';
+SPOOL emp.txt
+SELECT * FROM emp@remote_db;
+SPOOL OFF
+
+-- Transformation avec DECODE : numéro de mois vers nom du mois
+SELECT DECODE(SUBSTR(annee_mois,5,2), '01','janvier', '02','février', … , '12','décembre')
+FROM fournisseur WHERE ville = 'PARIS';
+
+-- Chargement par dblink
+INSERT INTO emp SELECT * FROM emp@remote_db;
+
+-- Créer la structure seule, puis créer et charger
+CREATE TABLE tab1 AS SELECT * FROM tab2 WHERE 1=2;
+CREATE TABLE tab1 AS SELECT * FROM tab2;
+
+-- SQL*Loader
+SQLLDR CONTROL=foo.ctl, LOG=bar.log, BAD=baz.bad, DATA=etc.dat USERID=scott/tiger</code></pre>
+  <p>Fichier de contrôle SQL*Loader :</p>
+  <pre><code>LOAD DATA
+INFILE 'ulcase2.dat'
+APPEND
+INTO TABLE employe
+FIELDS TERMINATED BY ';'
+(no_emp, nom, job, salaire)</code></pre>
+  <p>Options utiles de <code>sqlldr</code> : <code>userid</code>, <code>control</code>, <code>log</code>, <code>bad</code> (lignes rejetées), <code>data</code>, <code>skip</code>, <code>errors</code> (50 par défaut), <code>direct</code>, <code>parfile</code>, <code>parallel</code>.</p>
+
+  <div class="page-nav"><a href="modelisation.html">Modélisation</a><a href="olap.html">OLAP et SQL analytique</a></div>
+</main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script src="../assets/memo.js"></script>
+</body>
+</html>

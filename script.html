@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Script audio — Révision Big Data</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .script section { max-width: 42rem; margin: 0 0 2.2rem; }
+  .script section p { line-height: 1.75; margin: .7rem 0; }
+  .script .track { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .3rem 0 .8rem; }
+  .script .dur { font: .8rem var(--sans); color: var(--muted); }
+  .script .recap { border-left: 4px solid var(--red); padding-left: .9rem; }
+  #copied { font: .85rem var(--sans); color: var(--green); }
+</style>
+</head>
+<body data-root="" data-page="script">
+<main class="script">
+  <h1>Script audio : tout ce qu'il faut savoir avant l'examen</h1>
+  <p class="lead">L'enregistrement complet est juste en dessous. Le texte de départ suit : un texte écrit pour être écouté : phrases courtes, chiffres en toutes lettres, listes répétées. Enregistrez-le (ou passez-le dans un lecteur de synthèse vocale) et réécoutez-le plusieurs fois. Chaque partie est une piste d'environ 2 à 4 minutes.</p>
+  <div class="box tip" id="player-box"><div class="box-title">Écouter l'enregistrement</div>
+    <div class="toolbar" role="group" aria-label="Version" style="margin:.2rem 0 .5rem">
+      <button class="btn small" type="button" data-ver="fr" aria-pressed="true">Français</button>
+      <button class="btn small" type="button" data-ver="darija" aria-pressed="false">Darija</button>
+    </div>
+    <audio id="player" controls preload="metadata" style="width:100%"></audio>
+    <div class="toolbar" style="margin:.5rem 0 0">
+      <button class="btn small" type="button" data-skip="-15">− 15 s</button>
+      <button class="btn small" type="button" data-skip="15">+ 15 s</button>
+      <button class="btn small" type="button" data-rate="1">Vitesse × 1</button>
+      <button class="btn small" type="button" data-rate="1.25">× 1,25</button>
+      <button class="btn small" type="button" data-rate="1.5">× 1,5</button>
+      <span class="dur" id="resume-note"></span>
+    </div>
+    <div class="toolbar" style="margin:.5rem 0 0">
+      <a class="btn small red" href="assets/audio/revision_big_data_fr_complet.mp3" download="revision_big_data_fr_complet.mp3">Télécharger la version française (MP3, 16 Mo)</a>
+      <a class="btn small red" href="assets/audio/revision_big_data_darija_complet.mp3" download="revision_big_data_darija_complet.mp3">Télécharger la version darija (MP3, 11 Mo)</a>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn red" type="button" id="copy-all">Copier tout le texte</button>
+    <button class="btn" type="button" id="dl">Télécharger en .txt</button>
+    <button class="btn" type="button" id="speak-all">Écouter tout (voix du navigateur)</button>
+    <button class="btn" type="button" id="stop">Arrêter</button>
+    <span id="copied" aria-live="polite"></span>
+  </div>
+  <p class="dur">La voix du navigateur sert à tester le rythme ; pour un vrai fichier audio, copiez le texte dans votre outil d'enregistrement. Les titres des pistes sont inclus dans la copie.</p>
+
+  <section id="p0" data-title="Piste 0. Introduction">
+    <h2>Piste 0. Introduction</h2>
+    <div class="script-text">
+      <p>Bonjour. Ceci est la révision audio de l'examen de Big Data, master deux, W I C.</p>
+      <p>On va passer en revue tout ce qui tombe à l'examen, dans l'ordre des points. D'abord la modélisation de l'entrepôt de données, qui rapporte le plus. Ensuite Hadoop et H D F S. Puis les concepts du Big Data et du NoSQL. Puis le SQL analytique, les opérations OLAP, l'ETL, et MapReduce. On finira par les pièges des Vrai ou Faux, et un récapitulatif express.</p>
+      <p>Écoutez une piste, puis essayez de la répéter à voix haute sans regarder. C'est comme ça qu'on retient.</p>
+    </div>
+  </section>
+
+  <section id="p1" data-title="Piste 1. L'entrepôt de données">
+    <h2>Piste 1. L'entrepôt de données</h2>
+    <div class="script-text">
+      <p>Commençons par l'entrepôt de données, en anglais Data Warehouse, abrégé D W.</p>
+      <p>La définition de Bill Inmon, mille neuf cent quatre-vingt-seize, est à savoir par cœur. Un entrepôt de données est une collection de données orientées sujet, intégrées, non volatiles et historisées, organisées pour le support du processus d'aide à la décision.</p>
+      <p>Retenez les quatre mots : sujet, intégrées, non volatiles, historisées. Orientées sujet : les données sont rangées par thème, par exemple les ventes. Intégrées : elles viennent de sources différentes et hétérogènes, et on les nettoie et les homogénéise. Non volatiles : on ne les modifie pas, on ne les supprime pas, l'entrepôt est en lecture seule. Historisées : les données sont datées, on voit leur évolution dans le temps.</p>
+      <p>Pourquoi les données d'un entrepôt sont-elles hétérogènes ? Parce qu'elles viennent de différentes sources hétérogènes. C'est une question qui est déjà tombée.</p>
+      <p>Les sigles. D W : Data Warehouse. D S S : Decision Support System, en français S A D, système d'aide à la décision. O L T P : On-Line Transaction Processing, le transactionnel, les bases de production. O L A P : On-Line Analytical Processing, l'analyse.</p>
+      <p>Pourquoi séparer le transactionnel et le décisionnel ? Deux inconvénients si le système décisionnel et les applications O L T P partagent les mêmes bases. Premier inconvénient : le décisionnel ne voit que les données actuelles, car les mises à jour écrasent l'historique ; les analyses historiques deviennent impossibles. Deuxième inconvénient : le mode multi-utilisateur impose des verrous sur les données, ce qui crée des problèmes de performances.</p>
+      <p>Enfin, le datamart, ou magasin de données : c'est un sous-ensemble de l'entrepôt, pour un département précis de l'entreprise, par exemple les ventes ou les ressources humaines.</p>
+    </div>
+  </section>
+
+  <section id="p2" data-title="Piste 2. Faits, mesures, dimensions">
+    <h2>Piste 2. Faits, mesures, dimensions</h2>
+    <div class="script-text">
+      <p>Maintenant les briques de la modélisation.</p>
+      <p>La table de faits, c'est la table centrale. Elle contient les mesures, et les clés étrangères vers chaque dimension. Elle est volumineuse.</p>
+      <p>Une mesure, ou indicateur, c'est une valeur numérique qu'on analyse et qu'on additionne : le chiffre d'affaires, la quantité vendue, le nombre d'articles, le bénéfice, le montant des achats, le coût de transport.</p>
+      <p>Une dimension, c'est un axe d'analyse : qui, quoi, où, quand. Par exemple Produit, Client, Temps, Magasin. Une table de dimension a une clé primaire et des attributs descriptifs. Elle est peu volumineuse.</p>
+      <p>Attention, piège classique : le fait contient les mesures, donc du quantitatif. La dimension contient les descriptions, donc du qualitatif. Une phrase qui dit l'inverse est fausse.</p>
+      <p>Une hiérarchie, c'est l'organisation d'une dimension en niveaux de détail. Jour, inclus dans mois, inclus dans trimestre, inclus dans année. Ou bien magasin, ville, wilaya, région. Ou bien produit, famille de produits. Chaque niveau est un degré de détail.</p>
+      <p>La granularité, c'est le degré de détail d'un fait : des ventes par jour, ou par mois.</p>
+      <p>Le cube de données, c'est la structure à plusieurs dimensions. Chaque axe est une dimension, et chaque cellule contient la mesure. Au-delà de trois dimensions, on parle d'hypercube. Piège tombé en deux mille vingt-quatre : avec quatre dimensions, on ne peut pas dessiner le cube, car il faudrait quatre axes. Il faut le dire et le justifier.</p>
+    </div>
+  </section>
+
+  <section id="p3" data-title="Piste 3. Étoile, flocon, constellation">
+    <h2>Piste 3. Étoile, flocon, constellation</h2>
+    <div class="script-text">
+      <p>Les trois schémas. Cette question est tombée à presque tous les examens.</p>
+      <p>Le schéma en étoile : une table de faits au centre, reliée directement à des tables de dimensions.</p>
+      <p>Le schéma en flocon de neige : c'est une étoile dont certaines dimensions sont normalisées, c'est-à-dire décomposées en plusieurs tables, en suivant leur hiérarchie. Par exemple, la ville sort de la table Client et devient sa propre table. Ou la famille sort de la table Produit.</p>
+      <p>Le schéma en constellation : plusieurs tables de faits qui partagent des tables de dimensions. Par exemple les faits Ventes et Transport, qui partagent les dimensions Temps et Région.</p>
+      <p>Retenez bien : deux faits ou plus, c'est une constellation. Pas un flocon. Un ancien corrigé s'est trompé là-dessus. Répondez toujours constellation.</p>
+      <p>Petite phrase pour s'en souvenir : l'étoile a un seul centre. Le flocon se ramifie dans ses branches. La constellation a plusieurs étoiles.</p>
+    </div>
+  </section>
+
+  <section id="p4" data-title="Piste 4. La méthode de l'exercice de modélisation">
+    <h2>Piste 4. La méthode de l'exercice de modélisation</h2>
+    <div class="script-text">
+      <p>Voici la méthode pour l'exercice de modélisation. C'est le thème qui rapporte le plus, environ soixante-dix points sur cent cinquante-cinq dans les anciens sujets.</p>
+      <p>Étape un. Trouvez le fait. C'est l'activité qu'on observe : les ventes, les achats, les commandes.</p>
+      <p>Étape deux. Trouvez les mesures. Ce sont les nombres qu'on additionne : chiffre d'affaires, quantité, bénéfice, montant.</p>
+      <p>Étape trois. Trouvez les dimensions. Cherchez le mot « par » dans l'énoncé. « Le chiffre d'affaires par date, client et vendeur » : les dimensions sont Date, Client, Vendeur, et le Produit.</p>
+      <p>Étape quatre. Dessinez l'étoile. Chaque dimension a une clé primaire, soulignée, et ses attributs. La table de faits contient une clé étrangère vers chaque dimension, notée avec un dièse, plus les mesures. N'oubliez aucune clé étrangère : c'est noté.</p>
+      <p>Étape cinq. Si on vous demande une hiérarchie, sortez un niveau dans sa propre table, avec une clé étrangère qui relie les niveaux. Par exemple : Temps avec une clé vers Mois, Mois avec une clé vers Année. C'est devenu un flocon.</p>
+      <p>Étape six. Si on vous demande un deuxième fait, choisissez un fait qui partage des dimensions avec le premier : transport, commandes, stocks. C'est devenu une constellation.</p>
+      <p>Étape sept. Le modèle relationnel. On écrit chaque table sous la forme nom, parenthèse, attributs. Dans une table de faits, la clé primaire est la combinaison des clés étrangères.</p>
+      <p>Exemple complet, les achats de deux mille vingt-quatre. Fait : Achats. Mesure : montant total des achats. Dimensions : Produit, Fournisseur, Employé, Date. Schéma en étoile.</p>
+    </div>
+  </section>
+
+  <section id="p5" data-title="Piste 5. Hadoop et HDFS">
+    <h2>Piste 5. Hadoop et H D F S</h2>
+    <div class="script-text">
+      <p>Passons à Hadoop. Hadoop est un framework open source de stockage distribué et de traitement parallèle de grandes quantités de données, sur du matériel standard.</p>
+      <p>Le socle technique de Hadoop, c'est H D F S pour le stockage, et MapReduce pour le traitement. H D F S veut dire Hadoop Distributed File System : le système de fichiers distribué de Hadoop.</p>
+      <p>Les trois rôles dans un cluster.</p>
+      <p>Le NameNode est le maître. Il garde les métadonnées : l'arborescence des fichiers, les blocs de chaque fichier, et sur quels DataNodes se trouve chaque bloc. Il contrôle l'accès des clients.</p>
+      <p>Le Secondary NameNode sauvegarde régulièrement les métadonnées du NameNode et sert de secours. Question déjà posée : que fait-on si le NameNode tombe en panne ? Réponse attendue : le Secondary NameNode le remplace.</p>
+      <p>Les DataNodes stockent les blocs. Ils les créent, les suppriment et les répliquent sur ordre du NameNode, et ils envoient régulièrement un signal de vie, le heartbeat. Question piège déjà posée : quel est le rôle du premier DataNode ? Réponse : le même que tous les autres. Il n'y a pas de DataNode chef.</p>
+      <p>H D F S face à un système de fichiers classique : H D F S est distribué, tolérant aux pannes, optimisé pour les gros fichiers et pour l'accès séquentiel. Le système classique est centralisé, peu tolérant, fait pour les petits fichiers et l'accès aléatoire.</p>
+    </div>
+  </section>
+
+  <section id="p6" data-title="Piste 6. Le calcul des blocs">
+    <h2>Piste 6. Le calcul des blocs</h2>
+    <div class="script-text">
+      <p>L'exercice de calcul des blocs. C'est le plus prévisible de l'examen.</p>
+      <p>La règle : nombre de blocs égale taille du fichier divisée par taille du bloc, arrondi au supérieur. Tous les blocs sont pleins sauf le dernier, qui contient le reste.</p>
+      <p>Exemple un. Un fichier de quatre cent dix mégaoctets, blocs de soixante-quatre. Quatre cent dix divisé par soixante-quatre, environ six virgule quatre, donc sept blocs. Six blocs de soixante-quatre font trois cent quatre-vingt-quatre. Quatre cent dix moins trois cent quatre-vingt-quatre : le dernier bloc fait vingt-six mégaoctets.</p>
+      <p>Exemple deux. Trois cents mégaoctets, blocs de cent vingt-huit. Trois blocs : deux de cent vingt-huit, et un dernier de quarante-quatre.</p>
+      <p>Exemple trois. Cent mégaoctets, blocs de soixante-quatre. Deux blocs : soixante-quatre, et trente-six.</p>
+      <p>Avec plusieurs fichiers, chaque fichier a ses propres blocs. Un bloc ne contient jamais deux fichiers. Un fichier de cinquante-quatre mégaoctets fait un seul bloc de cinquante-quatre.</p>
+      <p>La réplication. Par défaut Hadoop garde trois copies de chaque bloc, toujours sur trois DataNodes différents, jamais deux copies sur le même nœud. Les anciens corrigés utilisent parfois deux copies. Écrivez toujours le facteur que vous choisissez. L'espace disque occupé, c'est la taille du fichier multipliée par la réplication : quatre cent dix fois trois, mille deux cent trente mégaoctets.</p>
+      <p>Pour le schéma : le NameNode en haut avec la table « DataNode, liste des blocs », le Secondary à côté avec la même table, et les DataNodes en dessous avec leurs blocs. Écrivez la taille de chaque bloc. Justifiez chaque calcul : la justification est notée.</p>
+    </div>
+  </section>
+
+  <section id="p7" data-title="Piste 7. Lecture, écriture, panne">
+    <h2>Piste 7. Lecture, écriture, panne</h2>
+    <div class="script-text">
+      <p>La lecture d'un fichier par un client, en quatre étapes. Un : le client interroge le NameNode. Deux : le NameNode renvoie la liste des blocs et leurs emplacements. Trois : le client lit les blocs directement sur les DataNodes, sans repasser par le NameNode. Quatre : le client reconstruit le fichier en assemblant les blocs dans l'ordre.</p>
+      <p>L'écriture. Le client demande la création du fichier au NameNode. Le NameNode lui donne, pour chaque bloc, une liste de DataNodes. Le client envoie le bloc au premier DataNode, qui le transmet au deuxième, qui le transmet au troisième : c'est le pipeline. Les accusés de réception remontent. On passe au bloc suivant. À la fin, le NameNode enregistre les métadonnées.</p>
+      <p>La panne d'un DataNode, en trois étapes. Un : détection, car il n'envoie plus de heartbeat. Deux : réplication automatique des blocs qui ont perdu une copie, vers d'autres DataNodes. Trois : mise à jour des métadonnées.</p>
+      <p>Numérotez toujours vos étapes, une idée par ligne. Chaque étape vaut des points.</p>
+    </div>
+  </section>
+
+  <section id="p8" data-title="Piste 8. Big Data, les 5 V">
+    <h2>Piste 8. Big Data, les cinq V</h2>
+    <div class="script-text">
+      <p>Le Big Data, c'est l'ensemble des technologies et des méthodes pour collecter, stocker, traiter et analyser des volumes massifs et variés de données, en un temps raisonnable.</p>
+      <p>Les trois V, de Gartner : Volume, Vélocité, Variété. Les cinq V ajoutent Véracité et Valeur.</p>
+      <p>Volume : la quantité de données. Vélocité : la vitesse à laquelle les données sont produites et traitées. Variété : la diversité des formats, texte, image, vidéo, logs, capteurs. Véracité : la fiabilité, la qualité des données. Valeur : l'utilité, le bénéfice qu'on tire des données.</p>
+      <p>Piège : la véracité n'est pas la vitesse. La vitesse, c'est la vélocité.</p>
+      <p>Big Data contre bases de données traditionnelles. Les bases traditionnelles : données structurées, volumes modérés, scalabilité verticale, transactions ACID. Le Big Data : données structurées, semi-structurées et non structurées, volumes massifs en téraoctets et pétaoctets, scalabilité horizontale, et tolérance à une incohérence passagère.</p>
+      <p>Spark, en une phrase : traitement en mémoire, de dix à cent fois plus rapide que MapReduce.</p>
+    </div>
+  </section>
+
+  <section id="p9" data-title="Piste 9. NoSQL, CAP, ACID, CRUD">
+    <h2>Piste 9. NoSQL, CAP, ACID, CRUD</h2>
+    <div class="script-text">
+      <p>NoSQL veut dire Not only SQL. Il y a quatre types de bases NoSQL. Un : clé-valeur. Deux : orientées documents. Trois : orientées colonnes, comme HBase et Cassandra. Quatre : orientées graphes, pour les données très connectées comme les réseaux sociaux.</p>
+      <p>Pourquoi le NoSQL en Big Data ? Scalabilité horizontale, schéma flexible, tolérance aux pannes, et meilleure gestion des données non structurées.</p>
+      <p>Dans une base orientée colonnes, comment représenter la valeur nulle ? On ne la stocke pas. La colonne est simplement absente pour cette ligne.</p>
+      <p>Le théorème CAP. C : Consistency, cohérence. A : Availability, disponibilité. P : Partition tolerance, tolérance au partitionnement. Un système distribué ne peut garantir que deux propriétés sur trois.</p>
+      <p>Les propriétés ACID des transactions relationnelles. A : Atomicité, tout ou rien. C : Cohérence, la base passe d'un état valide à un autre état valide. I : Isolation, chaque transaction s'exécute comme si elle était seule. D : Durabilité, après le commit, les changements sont persistants. Les quatre sont obligatoires, pas trois sur quatre.</p>
+      <p>Les pièges : « l'atomicité fait passer d'un état valide à un autre », c'est faux, c'est la cohérence. « La consistance veut dire que les changements sont persistants », c'est faux, c'est la durabilité.</p>
+      <p>CRUD : Create, Read, Update, Delete. Créer, lire, modifier, supprimer. Dans une base clé-valeur, la clé est l'identifiant, et la valeur regroupe les autres champs. Pour un exercice CRUD, écrivez chaque opération avec la clé en premier, puis l'état complet de la base après chaque opération qui la modifie. Après un Read, la base ne change pas.</p>
+    </div>
+  </section>
+
+  <section id="p10" data-title="Piste 10. SQL analytique : ROLLUP, CUBE, GROUPING SETS">
+    <h2>Piste 10. SQL analytique : ROLLUP, CUBE, GROUPING SETS</h2>
+    <div class="script-text">
+      <p>Le SQL analytique est tombé deux années de suite. Trois mots-clés, qui s'écrivent après GROUP BY.</p>
+      <p>ROLLUP. Sur n colonnes, ROLLUP donne n plus un niveaux de regroupement, en retirant les colonnes une par une en partant de la droite. ROLLUP de a, b, c donne : a, b, c ; puis a, b ; puis a ; puis le total général.</p>
+      <p>Question déjà posée : écrire un ROLLUP sans ROLLUP. On écrit un SELECT avec GROUP BY pour chaque niveau, et on les colle avec UNION ALL. Trois colonnes, donc quatre SELECT. Dans les colonnes retirées, on met une valeur vide.</p>
+      <p>CUBE. Sur n colonnes, CUBE donne deux puissance n regroupements : toutes les combinaisons. CUBE de a, b donne : a, b ; a ; b ; et le total.</p>
+      <p>GROUPING SETS. Seulement les regroupements qu'on écrit. Une paire de parenthèses vide veut dire le total général.</p>
+      <p>Dans le résultat, une case NULL signifie un sous-total. Pour calculer un résultat de ROLLUP, calculez d'abord chaque ligne détaillée, puis le sous-total de chaque groupe, puis le total général.</p>
+      <p>Requête « par wilaya et par mois » : les colonnes du « par » vont dans le SELECT et dans le GROUP BY, et la mesure va dans SUM.</p>
+    </div>
+  </section>
+
+  <section id="p11" data-title="Piste 11. Les opérations OLAP">
+    <h2>Piste 11. Les opérations OLAP</h2>
+    <div class="script-text">
+      <p>Les opérations OLAP sur un cube, en trois familles.</p>
+      <p>Première famille, la restructuration. Rotate, ou pivot : on fait tourner le cube pour changer les axes affichés. Switch, ou permutation : on change l'ordre des membres d'une dimension. Split, ou division : on découpe en une table par valeur d'une dimension. Nest, ou emboîtement : on imbrique une dimension dans une autre, sur les lignes. Push, ou enfoncement : on fait entrer les membres d'une dimension dans les cellules.</p>
+      <p>Deuxième famille, la granularité. Roll-up, forage vers le haut : on agrège, on monte dans la hiérarchie, du mois vers l'année. Drill-down, forage vers le bas : on détaille, de l'année vers le mois.</p>
+      <p>Troisième famille, les opérations ensemblistes. Slice : on fixe une seule dimension, on prend une tranche. Dice : on restreint plusieurs dimensions, on obtient un sous-cube.</p>
+      <p>À l'examen, il faut refaire les tableaux avec les chiffres, pas seulement définir l'opération. Et attention : OLAP sert à analyser les données. Étoile, flocon et constellation sont des schémas de modélisation, pas des opérations OLAP.</p>
+    </div>
+  </section>
+
+  <section id="p12" data-title="Piste 12. ETL et MapReduce">
+    <h2>Piste 12. ETL et MapReduce</h2>
+    <div class="script-text">
+      <p>L'ETL est le processus qui alimente l'entrepôt de données. E T L : Extract, Transform, Load. Extraction, transformation, chargement.</p>
+      <p>L'extraction peut être complète ou incrémentale. La transformation nettoie, unifie, déduplique et convertit les données. Le chargement peut être complet ou incrémental.</p>
+      <p>Un outil pour chaque étape, avec Oracle. Extraction : SPOOL, dblink, ou l'export. Transformation : les fonctions SQL comme UPDATE et DECODE, ou PL SQL. Chargement : SQL Loader, l'import, ou CREATE TABLE AS SELECT.</p>
+      <p>MapReduce, avec l'exemple WordCount, compter les mots d'un texte. Un : le split, on découpe le texte. Deux : le map, chaque mot donne une paire mot, un. Trois : le shuffle and sort, on regroupe les paires par mot, ce qui donne mot, liste de uns. Quatre : le reduce, on additionne, ce qui donne mot, nombre total. Avantages : scalabilité, tolérance aux pannes, traitement par lots. Limites : pas de temps réel, beaucoup d'accès disque.</p>
+    </div>
+  </section>
+
+  <section id="p13" data-title="Piste 13. Les pièges du Vrai ou Faux">
+    <h2>Piste 13. Les pièges du Vrai ou Faux</h2>
+    <div class="script-text">
+      <p>Les pièges du Vrai ou Faux. Le même Vrai ou Faux de vingt affirmations est tombé à la session normale et au rattrapage de deux mille vingt-quatre, deux mille vingt-cinq.</p>
+      <p>Les mots qui rendent une phrase fausse : uniquement, seulement, toujours, automatiquement, une seule source, sans transformation.</p>
+      <p>Les définitions échangées. Une phrase qui décrit le NameNode en l'appelant MapReduce est fausse. Une phrase qui décrit MapReduce en l'appelant NameNode est fausse aussi.</p>
+      <p>Sont faux : le fait contient des données qualitatives. L'atomicité fait passer d'un état valide à un autre. La consistance rend les changements persistants. Le modèle relationnel combine le hiérarchique et le réseau. Trois propriétés ACID sur quatre suffisent. Un entrepôt utilise une seule source sans transformation. OLAP sert à concevoir l'étoile ou le flocon. La véracité, c'est la vitesse. Le Big Data, c'est uniquement le volume.</p>
+      <p>Sont vrais : H D F S est un système de fichiers distribué. Hadoop est un framework open source pour stocker et traiter de grandes quantités de données. H D F S tourne sur du matériel standard. CAP, deux propriétés sur trois. La valeur, c'est l'utilité des données. Le modèle relationnel organise les données en relations, faites de tuples.</p>
+      <p>Si un corrigé dit autre chose que le cours, répondez selon le cours.</p>
+    </div>
+  </section>
+
+  <section id="p14" data-title="Piste 14. Le jour de l'examen">
+    <h2>Piste 14. Le jour de l'examen</h2>
+    <div class="script-text">
+      <p>Le jour de l'examen. Comptez environ cinq minutes par point.</p>
+      <p>Commencez par les questions de cours et le Vrai ou Faux : ce sont des points rapides.</p>
+      <p>Pour un QCM avec un nombre de bonnes réponses annoncé, ne cochez pas plus que ce nombre.</p>
+      <p>Dans un schéma, écrivez toujours les clés : clé primaire soulignée dans les dimensions, clés étrangères avec un dièse dans la table de faits.</p>
+      <p>Justifiez chaque calcul. Écrivez « quatre cent dix divisé par soixante-quatre, environ six virgule quatre, donc sept blocs ». La justification est notée.</p>
+      <p>Comptez les dimensions avant de dessiner un cube. Au-delà de trois, dites que c'est un hypercube.</p>
+    </div>
+  </section>
+
+  <section id="p15" data-title="Piste 15. Récapitulatif express" class="recap">
+    <h2>Piste 15. Récapitulatif express</h2>
+    <div class="script-text">
+      <p>Récapitulatif express. Écoutez-le en dernier, le matin de l'examen.</p>
+      <p>Inmon : orientées sujet, intégrées, non volatiles, historisées, pour l'aide à la décision.</p>
+      <p>Fait : mesures et clés étrangères. Dimension : axe d'analyse, attributs descriptifs, hiérarchies.</p>
+      <p>Étoile : un fait au centre. Flocon : dimensions normalisées. Constellation : plusieurs faits qui partagent des dimensions.</p>
+      <p>Méthode : le fait, les mesures, les « par » pour les dimensions, les clés partout.</p>
+      <p>NameNode : les métadonnées. Secondary : la sauvegarde et le secours. DataNodes : les blocs et le heartbeat.</p>
+      <p>Blocs : taille divisée par bloc, arrondi au supérieur, le dernier contient le reste. Trois copies sur trois nœuds différents.</p>
+      <p>Lecture : NameNode, emplacements, lecture directe, reconstruction.</p>
+      <p>Les cinq V : Volume, Vélocité, Variété, Véracité, Valeur.</p>
+      <p>NoSQL : clé-valeur, documents, colonnes, graphes.</p>
+      <p>CAP : cohérence, disponibilité, partition, deux sur trois. ACID : atomicité, cohérence, isolation, durabilité, les quatre.</p>
+      <p>ROLLUP : n plus un groupes. CUBE : deux puissance n. GROUPING SETS : ceux qu'on écrit.</p>
+      <p>OLAP : rotate, switch, split, nest, push ; roll-up, drill-down ; slice, dice.</p>
+      <p>ETL : extraction, transformation, chargement. SQL Loader pour charger.</p>
+      <p>MapReduce : split, map, shuffle and sort, reduce.</p>
+      <p>Vous êtes prêt. Bon courage.</p>
+    </div>
+  </section>
+
+  <div class="page-nav"><a href="fiche.html">Fiche de révision</a><a href="quiz.html">Quiz</a></div>
+</main>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  // Lecteur : deux versions (français, darija). Chacune reprend là où vous vous êtes arrêté ;
+  // la vitesse et la dernière version écoutée sont gardées.
+  var VERS = {
+    fr: { src: "assets/audio/revision_big_data_fr_complet.mp3", key: "bd-audio-pos-fr" },
+    darija: { src: "assets/audio/revision_big_data_darija_complet.mp3", key: "bd-audio-pos" }
+  };
+  var au = document.getElementById("player"), RKEY = "bd-audio-rate", VKEY = "bd-audio-ver";
+  var note = document.getElementById("resume-note");
+  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+  var fmtT = function (t) { t = Math.floor(t); return Math.floor(t / 60) + " min " + ("0" + t % 60).slice(-2) + " s"; };
+  var ver = VERS[get(VKEY)] ? get(VKEY) : "fr", last = 0;
+  function load(v) {
+    if (au.src && !au.paused) au.pause();
+    ver = v; set(VKEY, v); last = 0;
+    document.querySelectorAll("[data-ver]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-ver") === v ? "true" : "false"); });
+    note.textContent = "";
+    au.src = VERS[v].src;
+  }
+  au.addEventListener("loadedmetadata", function () {
+    var pos = +(get(VERS[ver].key) || 0);
+    if (pos > 5 && pos < au.duration - 5) { au.currentTime = pos; note.textContent = "Reprise à " + fmtT(pos) + " (durée " + fmtT(au.duration) + ")"; }
+    else note.textContent = "Durée " + fmtT(au.duration);
+    au.playbackRate = +(get(RKEY) || 1);
+  });
+  au.addEventListener("timeupdate", function () {
+    if (Math.abs(au.currentTime - last) > 3) { last = au.currentTime; set(VERS[ver].key, au.currentTime); }
+  });
+  au.addEventListener("ended", function () { set(VERS[ver].key, 0); });
+  au.addEventListener("error", function () { note.textContent = "Fichier audio introuvable : placez-le dans assets/audio/."; });
+  document.querySelectorAll("[data-ver]").forEach(function (b) {
+    b.onclick = function () { if (b.getAttribute("data-ver") !== ver) load(b.getAttribute("data-ver")); };
+  });
+  load(ver);
+  document.querySelectorAll("[data-skip]").forEach(function (b) {
+    b.onclick = function () { au.currentTime = Math.max(0, au.currentTime + +b.getAttribute("data-skip")); };
+  });
+  document.querySelectorAll("[data-rate]").forEach(function (b) {
+    b.onclick = function () { au.playbackRate = +b.getAttribute("data-rate"); set(RKEY, au.playbackRate); };
+  });
+})();
+(function () {
+  var secs = Array.prototype.slice.call(document.querySelectorAll(".script section"));
+  function textOf(sec) {
+    var ps = sec.querySelectorAll(".script-text p");
+    return sec.getAttribute("data-title") + ".\n\n" + Array.prototype.map.call(ps, function (p) { return p.textContent.trim(); }).join("\n\n");
+  }
+  function allText() { return secs.map(textOf).join("\n\n\n"); }
+  var msg = document.getElementById("copied");
+  function copy(t, label) {
+    var done = function () { msg.textContent = label + " copié."; setTimeout(function () { msg.textContent = ""; }, 2500); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, fallback);
+    else fallback();
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) { msg.textContent = "Copie impossible : sélectionnez le texte à la main."; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  // Voix du navigateur (si disponible)
+  var synth = window.speechSynthesis;
+  function speak(texts) {
+    if (!synth) { msg.textContent = "La synthèse vocale n'est pas disponible dans ce navigateur."; return; }
+    synth.cancel();
+    var voices = synth.getVoices();
+    var fr = voices.filter(function (v) { return /^fr/i.test(v.lang); })[0];
+    texts.forEach(function (t) {
+      t.split(/\n\n+/).forEach(function (chunk) {
+        var u = new SpeechSynthesisUtterance(chunk);
+        u.lang = "fr-FR"; u.rate = 0.95; if (fr) u.voice = fr;
+        synth.speak(u);
+      });
+    });
+  }
+
+  secs.forEach(function (sec, i) {
+    var bar = document.createElement("div");
+    bar.className = "track";
+    var words = textOf(sec).split(/\s+/).length;
+    bar.innerHTML = '<button class="btn small" type="button" data-a="copy">Copier cette piste</button>' +
+      '<button class="btn small" type="button" data-a="speak">Écouter</button>' +
+      '<span class="dur">' + words + " mots, environ " + Math.max(1, Math.round(words / 150)) + " min</span>";
+    sec.querySelector("h2").after(bar);
+    bar.querySelector('[data-a="copy"]').onclick = function () { copy(textOf(sec), "Piste " + i); };
+    bar.querySelector('[data-a="speak"]').onclick = function () { speak([textOf(sec)]); };
+  });
+
+  document.getElementById("copy-all").onclick = function () { copy(allText(), "Tout le texte"); };
+  document.getElementById("speak-all").onclick = function () { speak(secs.map(textOf)); };
+  document.getElementById("stop").onclick = function () { if (synth) synth.cancel(); };
+  document.getElementById("dl").onclick = function () {
+    var blob = new Blob(["﻿" + allText()], { type: "text/plain;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "script-audio-big-data.txt";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  };
+})();
+</script>
+</body>
+</html>

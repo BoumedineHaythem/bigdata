@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rattrapage 2024-2025 — Révision Big Data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="ex-2024">
+<main>
+  <h1>Rattrapage 2024-2025</h1>
+  <p class="lead">M2 WIC, durée 1 h 30, 20 points : un Vrai/Faux de 20 affirmations (les mêmes qu'à la <a href="2024-2025.html#vf">session normale</a>, dans un autre ordre) et un schéma en étoile. Répondez sur papier avant d'ouvrir les corrections.</p>
+  <p><span class="official">Corrigé officiel</span> : réponse du corrigé de l'enseignant. <span class="proposed">Corrigé proposé</span> : le document ne contient pas de corrigé pour cette question, la réponse est rédigée d'après le cours.</p>
+  <div class="toolbar" data-corr-tools></div>
+
+  <h2 id="vf">Exercice 1 : Vrai ou Faux <span class="pts">10 pts</span></h2>
+  <p>Recopiez le tableau des numéros 1 à 20 sur votre copie et remplissez-le par V ou F. Soit 0,5 point par affirmation.</p>
+  <div id="vf-list"></div>
+
+  <details class="corr"><summary>Voir la grille officielle complète</summary><div class="body">
+    <div class="table-wrap"><table>
+      <tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr>
+      <tr><td>F</td><td>V</td><td>F</td><td>F</td><td>V</td><td>F</td><td>V</td><td>F</td><td>V</td><td>V</td></tr>
+      <tr><th>11</th><th>12</th><th>13</th><th>14</th><th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th></tr>
+      <tr><td>V</td><td>V</td><td>V/F</td><td>V</td><td>V</td><td>F</td><td>F</td><td>F</td><td>V</td><td>F</td></tr>
+    </table></div>
+    <div class="box warn"><div class="box-title">Trois réponses de la grille contredisent le cours</div>
+      <p>Telles qu'elles sont extraites du document, les réponses 11, 12 et 14 sont « V ». Pourtant :</p>
+      <ul>
+        <li><strong>11</strong> inverse fait et dimension : le cours dit que le fait contient les mesures et la dimension les descriptions. Faux selon le cours.</li>
+        <li><strong>12</strong> décrit la durabilité, pas la consistance (cohérence). Faux selon le cours.</li>
+        <li><strong>14</strong> : le modèle relationnel (Codd, 1970) n'est pas une combinaison des modèles hiérarchique et réseau. Faux selon le cours.</li>
+      </ul>
+      <p><strong>Réglé par la session normale</strong> : le <a href="2024-2025.html#vf">corrigé type de l'examen 2024-2025</a> contient les mêmes 20 affirmations dans un autre ordre, et il donne ces trois-là <strong>Faux</strong> (ses numéros 9, 16 et 17). La grille du rattrapage est donc fausse sur ces trois points. À l'examen, répondez Faux.</p>
+    </div>
+  </div></details>
+
+  <h2 id="ex2">Exercice 2 : modélisation des ventes <span class="pts">10 pts</span></h2>
+  <p>On veut modéliser un entrepôt de données des ventes d'une entreprise commerciale. Cette entreprise vend des produits regroupés par familles de produits. Une vente correspond à un produit et un seul ; la vente est effectuée par l'un des vendeurs du service de vente spécialisé dans le produit. L'entrepôt doit pouvoir fournir le chiffre d'affaires des ventes d'un produit, par date, client et vendeur, ainsi que toutes les sommations possibles du chiffre d'affaires.</p>
+
+  <div class="q"><p class="q-text">1. Indiquez quelles sont les tables de faits et les tables de dimensions du schéma en étoile de cet entrepôt.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <p><strong>Table de faits</strong> : VENTES, avec la mesure <strong>chiffre d'affaires</strong> (on peut ajouter la quantité vendue).</p>
+      <p><strong>Tables de dimensions</strong> : PRODUIT, TEMPS (date), CLIENT, VENDEUR. Ce sont les « par » de l'énoncé : « par date, client et vendeur », et le produit.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Tracez le schéma en étoile en précisant pour chaque table sa nature (faits ou dimension), ses clés et la nature des champs.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <figure>
+        <svg viewBox="0 0 660 330" role="img" aria-labelledby="rs-t">
+          <title id="rs-t">Schéma en étoile des ventes</title>
+          <rect class="svg-fact" x="245" y="95" width="170" height="140" rx="4"/>
+          <text class="svg-tr" x="330" y="116" text-anchor="middle">VENTES (table de faits)</text>
+          <text class="svg-t" x="258" y="140">#id_produit (clé étr.)</text><text class="svg-t" x="258" y="158">#id_date (clé étr.)</text>
+          <text class="svg-t" x="258" y="176">#id_client (clé étr.)</text><text class="svg-t" x="258" y="194">#id_vendeur (clé étr.)</text>
+          <text class="svg-t" x="258" y="220" font-weight="700">chiffre_affaires (mesure)</text>
+          <rect class="svg-fill" x="15" y="15" width="180" height="120" rx="4"/>
+          <text class="svg-tb" x="105" y="36" text-anchor="middle">PRODUIT (dimension)</text>
+          <text class="svg-t" x="28" y="58" text-decoration="underline">id_produit</text><text class="svg-t" x="28" y="76">libellé_produit</text><text class="svg-t" x="28" y="94">prix_unitaire</text><text class="svg-t" x="28" y="112">famille_produit</text>
+          <rect class="svg-fill" x="465" y="15" width="180" height="120" rx="4"/>
+          <text class="svg-tb" x="555" y="36" text-anchor="middle">TEMPS (dimension)</text>
+          <text class="svg-t" x="478" y="58" text-decoration="underline">id_date</text><text class="svg-t" x="478" y="76">jour, mois</text><text class="svg-t" x="478" y="94">trimestre</text><text class="svg-t" x="478" y="112">année</text>
+          <rect class="svg-fill" x="15" y="195" width="180" height="120" rx="4"/>
+          <text class="svg-tb" x="105" y="216" text-anchor="middle">CLIENT (dimension)</text>
+          <text class="svg-t" x="28" y="238" text-decoration="underline">id_client</text><text class="svg-t" x="28" y="256">nom, prénom</text><text class="svg-t" x="28" y="274">ville, pays</text>
+          <rect class="svg-fill" x="465" y="195" width="180" height="120" rx="4"/>
+          <text class="svg-tb" x="555" y="216" text-anchor="middle">VENDEUR (dimension)</text>
+          <text class="svg-t" x="478" y="238" text-decoration="underline">id_vendeur</text><text class="svg-t" x="478" y="256">nom_vendeur</text><text class="svg-t" x="478" y="274">service_vente</text>
+          <line class="svg-line" x1="195" y1="85" x2="245" y2="135"/><line class="svg-line" x1="465" y1="85" x2="415" y2="135"/>
+          <line class="svg-line" x1="195" y1="250" x2="245" y2="200"/><line class="svg-line" x1="465" y1="250" x2="415" y2="200"/>
+        </svg>
+      </figure>
+      <p>Nature des champs : dans la table de faits, les clés étrangères (identifiants) et la mesure <strong>numérique additive</strong> chiffre_affaires ; dans les dimensions, une clé primaire (soulignée) et des attributs <strong>descriptifs</strong> (texte, dates).</p>
+      <p>La clé primaire de VENTES est la combinaison des quatre clés étrangères (ou un identifiant de vente).</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Donnez le modèle relationnel associé.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <pre><code>PRODUIT (<u>id_produit</u>, libellé_produit, prix_unitaire, famille_produit)
+TEMPS   (<u>id_date</u>, jour, mois, trimestre, année)
+CLIENT  (<u>id_client</u>, nom, prénom, ville, pays)
+VENDEUR (<u>id_vendeur</u>, nom_vendeur, service_vente)
+VENTES  (<u>#id_produit, #id_date, #id_client, #id_vendeur</u>, chiffre_affaires)</code></pre>
+      <p>Clé primaire soulignée, clés étrangères précédées de #.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">4. Donnez un exemple d'une hiérarchie que nous pouvons avoir dans cette étude.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <ul><li>Temps : <strong>jour → mois → trimestre → année</strong>.</li>
+      <li>Produit : <strong>produit → famille de produits</strong> (donnée par l'énoncé).</li>
+      <li>Vendeur : <strong>vendeur → service de vente</strong>.</li>
+      <li>Client : client → ville → pays.</li></ul>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">5. On veut transformer ce schéma en flocon. Donnez la nouvelle représentation de l'entrepôt.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <p>On normalise les dimensions qui ont une hiérarchie : la famille sort de PRODUIT, le service sort de VENDEUR (et éventuellement ville sort de CLIENT, mois/année de TEMPS).</p>
+      <pre><code>FAMILLE (<u>id_famille</u>, libellé_famille)
+PRODUIT (<u>id_produit</u>, libellé_produit, prix_unitaire, #id_famille)
+SERVICE (<u>id_service</u>, libellé_service)
+VENDEUR (<u>id_vendeur</u>, nom_vendeur, #id_service)
+VILLE   (<u>id_ville</u>, nom_ville, pays)
+CLIENT  (<u>id_client</u>, nom, prénom, #id_ville)
+TEMPS   (<u>id_date</u>, jour, mois, trimestre, année)
+VENTES  (<u>#id_produit, #id_date, #id_client, #id_vendeur</u>, chiffre_affaires)</code></pre>
+      <p>Dessin : VENTES au centre, reliée à PRODUIT, TEMPS, CLIENT, VENDEUR ; puis PRODUIT reliée à FAMILLE, VENDEUR à SERVICE, CLIENT à VILLE. La table de faits ne change pas.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">6. Comment s'appelle le processus permettant d'alimenter l'entrepôt de données ?</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <p><strong>L'ETL</strong> : Extraction, Transformation, Chargement (Load). Ajoutez une phrase par étape pour assurer le point.</p>
+    </div></details></div>
+
+  <div class="page-nav"><a href="2024-2025.html">Examen 2024-2025</a><a href="2025-2026-type.html">Examen type 2025-2026</a></div>
+</main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  var V = [
+    ["Dans un contexte base de données relationnelle, il suffit de satisfaire trois propriétés sur quatre (ACID) pour obtenir une base cohérente.", "F", "Il faut les quatre propriétés ACID."],
+    ["Dans un contexte Big Data, le théorème CAP stipule qu'un système de gestion de base de données ne peut satisfaire que deux de ces trois propriétés.", "V", "Cohérence, Disponibilité, Tolérance au partitionnement : deux sur trois."],
+    ["Dans le modèle relationnel, l'atomicité d'une transaction garantit que, lorsque la transaction est terminée, la base passe d'un état valide à un autre état valide.", "F", "C'est la cohérence. L'atomicité : tout ou rien."],
+    ["Le Big Data se réfère uniquement à des données extrêmement volumineuses qui ne peuvent pas être stockées sur un simple disque dur, sans prendre en compte leur qualité ou leur pertinence pour l'analyse.", "F", "Pas seulement le volume : variété, vélocité, véracité, valeur."],
+    ["HDFS est un système de gestion de fichiers distribué.", "V", ""],
+    ["Une transaction est un ensemble d'opérations de type CRUD dans une base de données NoSQL pour assurer la cohérence des données.", "F", "Les transactions ACID relèvent des bases relationnelles."],
+    ["Hadoop est un framework logiciel open source conçu pour stocker et traiter de grandes quantités de données dans un environnement informatique distribué.", "V", ""],
+    ["Le NameNode est un modèle d'analyse du Big Data qui traite des ensembles de données à l'aide d'un algorithme parallèle sur des clusters de DataNodes stockant ces données.", "F", "Cette phrase décrit MapReduce. Le NameNode gère les métadonnées."],
+    ["Hadoop Distributed File System (HDFS) est un système de fichiers qui gère de grands ensembles de données pouvant s'exécuter sur du matériel standard.", "V", ""],
+    ["Dans un contexte Big Data, la valeur représente l'utilité potentielle ou le bénéfice concret que l'on peut tirer des données lorsqu'elles sont analysées et exploitées de manière pertinente.", "V", ""],
+    ["Dans un entrepôt de données, un fait est une table qui stocke des données qualitatives sur un sujet d'analyse. Une dimension contient les mesures quantitatives permettant d'évaluer le fait.", "V*", "Grille officielle : V. Selon le cours, c'est l'inverse (le fait contient les mesures), donc Faux. Le corrigé de la session normale la donne Faux."],
+    ["Dans le modèle relationnel, la consistance veut dire qu'une fois la transaction enregistrée dans la base (commit), ces changements sont persistants.", "V*", "Grille officielle : V. Selon le cours, cette définition est celle de la durabilité, donc Faux. Le corrigé de la session normale la donne Faux."],
+    ["Le modèle de données réseau est un modèle dans lequel les données sont organisées sous forme de graphes, particulièrement adapté aux données hautement connectées (réseaux sociaux, recommandations, détection de fraudes).", "V/F", "Les deux réponses sont acceptées : la phrase mélange le modèle réseau et le modèle graphe (NoSQL)."],
+    ["Le modèle relationnel est issu d'une combinaison du modèle hiérarchique et du modèle réseau.", "V*", "Grille officielle : V. Historiquement le modèle relationnel (Codd, 1970) est un modèle à part, fondé sur la théorie des ensembles. Le corrigé de la session normale la donne Faux."],
+    ["Dans le modèle relationnel, les données sont organisées sous forme de relations, qui contiennent des ensembles de tuples où chaque tuple représente un enregistrement avec des valeurs spécifiques.", "V", ""],
+    ["MapReduce est un serveur très hautement disponible qui gère l'espace de noms du système de fichiers et contrôle l'accès aux fichiers par les clients.", "F", "Cette phrase décrit le NameNode."],
+    ["OLAP est une technologie logicielle utilisée pour concevoir un entrepôt de données sous forme d'étoile, flocon de neige ou constellation.", "F", "OLAP sert à analyser les données ; étoile, flocon et constellation sont des schémas de modélisation."],
+    ["Dans un contexte Big Data, la véracité concerne uniquement la vitesse à laquelle les données sont collectées et traitées, en supposant que toutes les informations obtenues sont automatiquement fiables et exactes.", "F", "La vitesse, c'est la vélocité. La véracité, c'est la fiabilité."],
+    ["Le Big Data désigne des données volumineuses, variées et rapides à générer, nécessitant des outils spécifiques pour être exploitées.", "V", ""],
+    ["Un entrepôt de données est un système utilisé pour analyser et créer des rapports sur des données transactionnelles brutes provenant d'une seule source, sans nécessiter de transformation ni d'intégration préalable.", "F", "Sources multiples, données intégrées et transformées (ETL)."]
+  ];
+  document.getElementById("vf-list").innerHTML = V.map(function (v, i) {
+    var star = v[1].indexOf("*") !== -1;
+    var ans = v[1].replace("*", "");
+    return '<div class="q"><p class="q-text">' + (i + 1) + ". " + v[0] + '</p><details class="corr"><summary>Voir la réponse</summary><div class="body">' +
+      '<span class="official">Corrigé officiel : ' + ans + "</span>" + (v[2] ? "<p>" + (star ? '<span class="note-red">À vérifier.</span> ' : "") + v[2] + "</p>" : "") + "</div></details></div>";
+  }).join("");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen 2018-2019 — Révision Big Data</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-root="../" data-page="ex-2018">
+<main>
+  <h1>Examen 2018-2019</h1>
+  <p class="lead">M2 WIC, durée 1 h 30, 20 points : questions de cours, QCM, SQL et NoSQL clé-valeur (CRUD), stockage HDFS de trois fichiers. C'est le seul sujet qui fait manipuler une base NoSQL.</p>
+  <p><span class="official">Corrigé officiel</span> : réponse du corrigé type de l'enseignant. <span class="proposed">Corrigé proposé</span> : le corrigé renvoie au cours (« voir le cours »), la réponse est rédigée d'après le cours.</p>
+  <div class="toolbar" data-corr-tools></div>
+
+  <h2 id="ex1">Exercice 1 : questions de cours <span class="pts">6 pts</span></h2>
+  <p>Barème 4 + 1 + 1. Pour les 4 premières questions, 0,25 point par signification de lettre.</p>
+
+  <div class="q"><p class="q-text">1. Citez les règles (5V) du Big Data.</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <p><strong>Volume</strong> (quantité), <strong>Vélocité</strong> (vitesse de production et de traitement), <strong>Variété</strong> (formats), <strong>Véracité</strong> (fiabilité), <strong>Valeur</strong> (utilité). Voir <a href="../cours/bigdata-intro.html#v">les 5V</a>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Que signifient les lettres HDFS ?</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <p><strong>H</strong>adoop <strong>D</strong>istributed <strong>F</strong>ile <strong>S</strong>ystem : le système de fichiers distribué de Hadoop.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Que signifient les lettres ETL ?</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <p><strong>E</strong>xtract, <strong>T</strong>ransform, <strong>L</strong>oad : extraction, transformation, chargement. Voir <a href="../cours/etl.html">ETL</a>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">4. Que signifient les lettres CAP ?</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <p><strong>C</strong>onsistency (cohérence), <strong>A</strong>vailability (disponibilité), <strong>P</strong>artition tolerance (tolérance au partitionnement). Un système distribué ne peut en garantir que deux sur trois.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">5. Quelle est la différence entre un name node, un secondary name node et un data node ? (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <ul>
+        <li><strong>NameNode</strong> : le maître. Il garde les métadonnées (arborescence, blocs de chaque fichier, emplacement des blocs) et contrôle l'accès des clients.</li>
+        <li><strong>Secondary NameNode</strong> : sauvegarde régulièrement les métadonnées du NameNode et sert de secours en cas de panne.</li>
+        <li><strong>DataNode</strong> : stocke les blocs, les crée, les supprime et les réplique sur ordre du NameNode, et lui envoie un heartbeat.</li>
+      </ul>
+      <p>Voir <a href="../cours/hadoop.html#hdfs">HDFS dans le cours</a>.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">6. Comment représenter la valeur nulle dans une base de données orientée colonnes ? (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <p>On <strong>ne la stocke pas</strong> : dans une base orientée colonnes, chaque ligne ne contient que les colonnes qui ont une valeur. Une valeur nulle est simplement une colonne absente pour cette ligne, et ne prend aucune place. C'est ce que montre l'exercice 3 : l'étudiant sans adresse n'a pas de champ VILLE.</p>
+    </div></details></div>
+
+  <h2 id="ex2">Exercice 2 : QCM <span class="pts">3,5 pts</span></h2>
+  <p>Pour chaque question, donnez la ou les bonnes réponses (seulement les lettres). Un demi-point par bonne réponse, soit 7 bonnes réponses. Cochez directement ici puis vérifiez.</p>
+  <div id="qcm"></div>
+  <div class="toolbar"><button class="btn red" type="button" id="qcm-check">Corriger mes réponses</button><span id="qcm-score" class="score-big" aria-live="polite"></span></div>
+
+  <h2 id="ex3">Exercice 3 : SQL et NoSQL clé-valeur <span class="pts">5,5 pts</span></h2>
+  <p>Barème 0,5 + 1 + 2 + 2. Soit la table ETUDIANTS dans la base de données relationnelle suivante :</p>
+  <div class="table-wrap"><table>
+    <tr><th>ID</th><th>NOM</th><th>PRENOM</th><th>AGE</th><th>ADRESSE</th><th class="num">MOYENNE</th></tr>
+    <tr><td>ETUD5521</td><td>KADRI</td><td>FAIDA</td><td>21</td><td></td><td class="num">12</td></tr>
+    <tr><td>ETUD5519</td><td>FAHMI</td><td>CEMKA</td><td></td><td>SBA</td><td class="num">9</td></tr>
+    <tr><td>ETUD5533</td><td>KHCHIN</td><td>RIMKA</td><td>25</td><td>TLM</td><td class="num">11</td></tr>
+  </table></div>
+
+  <div class="q"><p class="q-text">1. Donnez la commande SQL permettant de créer et remplir la table ETUDIANTS2 à partir de la table ETUDIANTS. (0,5 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <pre><code>CREATE TABLE ETUDIANTS2 AS SELECT * FROM ETUDIANTS;</code></pre>
+      <p>C'est aussi un outil de chargement de l'ETL (<a href="../cours/etl.html#oracle"><code>CREATE TABLE … AS SELECT</code></a>).</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. La table ETUDIANTS_ADMIS (NOM, PRENOM, ADRESSE) existe déjà. Donnez la commande SQL permettant de la remplir à partir de la table ETUDIANTS. (1 pt)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <pre><code>INSERT INTO ETUDIANTS_ADMIS
+SELECT NOM, PRENOM, ADRESSE FROM ETUDIANTS
+WHERE MOYENNE &gt;= 10;</code></pre>
+      <p>« Admis » veut dire moyenne ≥ 10 : n'oubliez pas le WHERE. Résultat : KADRI et KHCHIN.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">3. Transformez la table ETUDIANTS dans une base de données NoSQL orientée clé-valeur. (2 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>La clé est l'ID ; la valeur regroupe les autres champs. Les champs vides ne sont pas stockés.</p>
+      <pre><code>ETUD5521 → { NOM: KADRI,  PRENOM: FAIDA, AGE: 21, MOYENNE: 12 }
+ETUD5519 → { NOM: FAHMI,  PRENOM: CEMKA, VILLE: SBA, MOYENNE: 9 }
+ETUD5533 → { NOM: KHCHIN, PRENOM: RIMKA, VILLE: TLM, AGE: 25, MOYENNE: 11 }</code></pre>
+      <p><span class="note-red">Erreur de copie dans le corrigé :</span> il recopie NOM KADRI et PRENOM FAIDA pour ETUD5533. Le bon contenu est KHCHIN, RIMKA.</p>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">4. Nous voulons tester des opérations de type CRUD. Donnez un exemple de chaque opération et donnez l'état de la BD si l'opération affecte cette dernière. (2 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p>CRUD : Create, Read, Update, Delete. Dans l'ordre du corrigé :</p>
+      <p><strong>DELETE ("ETUD5533")</strong>. État de la base :</p>
+      <pre><code>ETUD5521 → { NOM: KADRI, PRENOM: FAIDA, AGE: 21, MOYENNE: 12 }
+ETUD5519 → { NOM: FAHMI, PRENOM: CEMKA, VILLE: SBA, MOYENNE: 9 }</code></pre>
+      <p><strong>CREATE ("ETUD5522", "NOM:'BAYEN', PRENOM:'DOUKHA', AGE:'21', MOYENNE:'15'")</strong>. État de la base :</p>
+      <pre><code>ETUD5521 → { NOM: KADRI, PRENOM: FAIDA,  AGE: 21, MOYENNE: 12 }
+ETUD5519 → { NOM: FAHMI, PRENOM: CEMKA,  VILLE: SBA, MOYENNE: 9 }
+ETUD5522 → { NOM: BAYEN, PRENOM: DOUKHA, AGE: 21, MOYENNE: 15 }</code></pre>
+      <p><strong>READ ("ETUD5522")</strong> retourne « NOM:'BAYEN', PRENOM:'DOUKHA', AGE:'21', MOYENNE:'15' ». La base ne change pas.</p>
+      <p><strong>UPDATE ("ETUD5522", "NOM:'BAYENO', AGE:'22'")</strong>. État de la base :</p>
+      <pre><code>ETUD5521 → { NOM: KADRI,  PRENOM: FAIDA,  AGE: 21, MOYENNE: 12 }
+ETUD5519 → { NOM: FAHMI,  PRENOM: CEMKA,  VILLE: SBA, MOYENNE: 9 }
+ETUD5522 → { NOM: BAYENO, PRENOM: DOUKHA, AGE: 22, MOYENNE: 15 }</code></pre>
+      <p>Pour les points : une opération par ligne, avec la clé en premier argument, et l'état complet de la base après chaque opération qui la modifie (pas après READ).</p>
+    </div></details></div>
+
+  <h2 id="ex4">Exercice 4 : stockage HDFS <span class="pts">5 pts</span></h2>
+  <p>Barème 3 + 2 (découpage, distribution, réplication). Soit les fichiers fichier1.txt, fichier2.txt et fichier3.txt ayant respectivement les tailles 180 Mo, 128 Mo et 54 Mo.</p>
+
+  <div class="q"><p class="q-text">1. Faites une proposition de stockage de ces trois fichiers par un système Hadoop ayant un name node, un secondary name node et cinq (5) data nodes. La taille d'un bloc est 64 Mo par défaut. (3 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="official">Corrigé officiel</span>
+      <p><strong>Découpage</strong> :</p>
+      <ul>
+        <li>fichier1.txt : 180 / 64 ≈ 2,8 donc 3 blocs : A = 64 Mo, B = 64 Mo, C = 52 Mo.</li>
+        <li>fichier2.txt : 128 / 64 = 2 blocs : D = 64 Mo, E = 64 Mo.</li>
+        <li>fichier3.txt : 54 Mo &lt; 64 Mo donc 1 bloc : F = 54 Mo.</li>
+      </ul>
+      <p><strong>Distribution et réplication</strong> (le corrigé met 2 copies de chaque bloc, jamais deux fois sur le même nœud) :</p>
+      <div class="table-wrap"><table>
+        <tr><th>Data node 1</th><th>Data node 2</th><th>Data node 3</th><th>Data node 4</th><th>Data node 5</th></tr>
+        <tr><td>A, F, E</td><td>D, A</td><td>C, B, D</td><td>B, C</td><td>E, F</td></tr>
+      </table></div>
+      <p>Le name node et le secondary name node gardent la même table : DN1 : A, F, E ; DN2 : D, A ; DN3 : C, B, D ; DN4 : B, C ; DN5 : E, F. (Le corrigé écrit « DN1 » deux fois ; la dernière ligne est DN5.)</p>
+      <div class="box"><div class="box-title">Facteur de réplication</div>
+        <p>L'énoncé ne donne pas de facteur de réplication. Le corrigé en met 2 ; le défaut de Hadoop est 3. Écrivez le facteur que vous choisissez avant de dessiner. Avec 3, chaque bloc va sur 3 data nodes différents.</p>
+      </div>
+    </div></details></div>
+
+  <div class="q"><p class="q-text">2. Donnez les différentes étapes pour qu'un client lise le fichier1.txt. (2 pts)</p>
+    <details class="corr"><summary>Voir la correction</summary><div class="body"><span class="proposed">Corrigé proposé</span>
+      <ol>
+        <li>Le client demande au <strong>name node</strong> où se trouve fichier1.txt.</li>
+        <li>Le name node retourne la liste des blocs (A, B, C) et, pour chacun, les data nodes qui le portent (A : DN1, DN2 ; B : DN3, DN4 ; C : DN3, DN4).</li>
+        <li>Le client lit chaque bloc <strong>directement sur un data node</strong>, sans repasser par le name node.</li>
+        <li>Le client <strong>reconstitue le fichier</strong> en assemblant A, B, C dans l'ordre. Si un data node ne répond pas, il lit l'autre copie.</li>
+      </ol>
+      <p>Voir <a href="../cours/hadoop.html#lecture">la lecture dans le cours</a>.</p>
+    </div></details></div>
+
+  <div class="page-nav"><a href="../methodes.html">Méthodes d'exercices</a><a href="sujet-ventes.html">Sujet : ventes commerciales</a></div>
+</main>
+<script src="../assets/search-index.js"></script>
+<script src="../assets/app.js"></script>
+<script>
+(function () {
+  // [question, options, index des bonnes réponses] — corrigé officiel.
+  var Q = [
+    ["Un entrepôt de données est basé sur :", ["Les opérations transactionnelles", "Les opérations analytiques", "Les opérations des règles 5V"], [1]],
+    ["Un entrepôt de données peut être conçu par un schéma en :", ["Étoile", "Lune", "Flocon de neige", "MapReduce"], [0, 2]],
+    ["Une base de données NoSQL peut être gérée par les SGBD suivants :", ["HBase", "HDFS", "Linux", "Cassandra"], [0, 3]],
+    ["Les bases de données NoSQL peuvent être répertoriées en bases :", ["Orientées clé-valeur", "Orientées RowID", "Orientées colonnes", "Orientées pointeurs", "Orientées SGBD"], [0, 2]]
+  ];
+  var N = 7, P = 0.5, MAX = "3,5";
+  var L = "abcde";
+  var box = document.getElementById("qcm");
+  box.innerHTML = Q.map(function (q, i) {
+    return '<div class="qcard" data-i="' + i + '"><p class="qtitle">' + (i + 1) + ". " + q[0] + "</p>" +
+      q[1].map(function (o, j) {
+        return '<label class="opt"><input type="checkbox" value="' + j + '"><span>' + L[j] + ". " + o + "</span></label>";
+      }).join("") + "</div>";
+  }).join("");
+  document.getElementById("qcm-check").addEventListener("click", function () {
+    var good = 0, chosen = 0;
+    box.querySelectorAll(".qcard").forEach(function (card) {
+      var q = Q[+card.getAttribute("data-i")];
+      card.querySelectorAll(".opt").forEach(function (lab) {
+        var inp = lab.querySelector("input"), j = +inp.value, ok = q[2].indexOf(j) !== -1;
+        lab.classList.remove("right", "wrong", "missed");
+        if (inp.checked) { chosen++; if (ok) { good++; lab.classList.add("right"); } else lab.classList.add("wrong"); }
+        else if (ok) lab.classList.add("missed");
+      });
+    });
+    var msg = good + " / " + N + " bonnes réponses, soit " + String(good * P).replace(".", ",") + " / " + MAX;
+    if (chosen > N) msg += " (vous en avez coché " + chosen + ", plus que les " + N + " attendues)";
+    document.getElementById("qcm-score").textContent = msg;
+  });
+})();
+</script>
+</body>
+</html>
